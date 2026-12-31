@@ -3,285 +3,310 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#182638">
-  <meta name="description" content="26:03:26 — A little universe made for Noura.">
-  <title>26:03:26 — Noura & Night</title>
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="26:03:26 — Noura & Night">
+  <title>Noura & Night — 26:03:26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="wipe" id="pageWipe" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <button class="brand" data-go="home" aria-label="العودة للرئيسية">
-      <span class="brand-mark">N&N</span>
-      <span class="brand-name">NOURA <i>&</i> NIGHT</span>
-    </button>
-    <div class="top-actions">
-      <span class="date-mark">26 · 03 · 26</span>
-      <button class="icon-button" id="soundBtn" aria-label="تشغيل أو إيقاف الصوت">♫</button>
+<header class="topbar">
+  <button class="brand" data-go="home">
+    <span class="brand-mark">N&N</span>
+    <span class="brand-name">NOURA <i>&</i> NIGHT</span>
+  </button>
+  <div class="top-actions">
+    <span class="date-mark">26 · 03 · 26</span>
+    <button class="language-button" id="languageBtn">EN</button>
+    <button class="icon-button" id="soundBtn" aria-label="الصوت">♫</button>
+  </div>
+</header>
+
+<main>
+
+<section class="page active" id="home" data-color="#111827">
+  <div class="hero">
+    <div class="hero-orbit orbit-one"></div>
+    <div class="hero-orbit orbit-two"></div>
+    <div class="hero-content">
+      <p class="eyebrow">A WORLD THAT BELONGS TO US</p>
+      <p class="hero-date">26 : 03 : 26</p>
+      <h1>Some stories<br><em>feel like home.</em></h1>
+      <p class="hero-copy" data-ar="وفي وسط كل الحكايات، كانت هناك حكاية واحدة تستحق أن نحتفظ بكل تفاصيلها." data-en="Among all the stories, there was one worth keeping every little detail of.">وفي وسط كل الحكايات، كانت هناك حكاية واحدة تستحق أن نحتفظ بكل تفاصيلها.</p>
+      <button class="primary-button" data-go="clues" data-ar="ابدئي الحكاية ←" data-en="Begin the story →">ابدئي الحكاية ←</button>
+      <div class="hero-foot"><span>CHAPTER 01</span><span>OUR LITTLE UNIVERSE</span></div>
     </div>
-  </header>
+    <div class="hero-side-note">NOURA & NIGHT — EST. 2026</div>
+  </div>
+</section>
 
-  <main>
-    <section class="page active" id="home" data-color="#182638">
-      <div class="hero">
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-        <div class="hero-content">
-          <p class="eyebrow">A WORLD THAT BELONGS TO US</p>
-          <p class="hero-date">26 : 03 : 26</p>
-          <h1>Some stories<br><em>feel like home.</em></h1>
-          <p class="hero-copy">وفي وسط كل الحكايات، كانت هناك حكاية واحدة تستحق أن نحتفظ بكل تفاصيلها.</p>
-          <button class="primary-button" data-go="clues">ابدئي الحكاية <span>←</span></button>
-          <div class="hero-foot"><span>CHAPTER 01</span><span>SCROLL THROUGH OUR LITTLE UNIVERSE</span></div>
-        </div>
-        <div class="hero-side-note">NOURA & NIGHT — EST. 2026</div>
+<section class="page" id="clues" data-color="#55464f">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">CHAPTER 02 · THE BEGINNING</p>
+    <h2>كل حكاية لها<br><em>ثلاث إشارات.</em></h2>
+    <p class="lead">قبل ما ندخل عالمنا، خلينا نرجع للحظة صغيرة. ثلاث إشارات، وكل واحدة تذكّرنا بشيء من الحكاية.</p>
+    <div class="clue-grid">
+      <button class="clue-card" data-clue="0"><span class="clue-number">01</span><span class="clue-symbol">☾</span><strong>البداية</strong><small>كل شيء يبدأ بلحظة.</small><span class="clue-answer">26 مارس 2026</span></button>
+      <button class="clue-card" data-clue="1"><span class="clue-number">02</span><span class="clue-symbol">✦</span><strong>التفاصيل</strong><small>أشياء صغيرة، ومعنى كبير.</small><span class="clue-answer">الذكريات التي نصنعها</span></button>
+      <button class="clue-card" data-clue="2"><span class="clue-number">03</span><span class="clue-symbol">♡</span><strong>السبب</strong><small>الشخص الذي يجعلها مختلفة.</small><span class="clue-answer">نورا</span></button>
+    </div>
+    <p class="clue-progress" id="clueProgress">اكتشفي الإشارات الثلاث لفتح عالمنا.</p>
+    <button class="primary-button" id="enterWorld" disabled>الدخول إلى عالمنا ←</button>
+  </div>
+</section>
+
+<section class="page" id="universe" data-color="#34483f">
+  <div class="section-wrap">
+    <p class="eyebrow">CHAPTER 03 · OUR UNIVERSE</p>
+    <h2>عالم صغير،<br><em>وتفاصيل لا تنتهي.</em></h2>
+    <p class="lead">هذا المكان ليس مجرد صفحات. هو دفتر مفتوح، فيه أشياء نحبها، وأشياء نتذكرها، وأشياء ما زلنا ننتظر أن نعيشها.</p>
+    <div class="world-grid">
+      <button class="world-card" data-go="memories"><span>01 / ARCHIVE</span><b>صندوق الذكريات</b><small>صور، لحظات، وأشياء لا نريد نسيانها.</small><i>↗</i></button>
+      <button class="world-card" data-go="timeline"><span>02 / OUR TIME</span><b>خط الحكاية</b><small>من أول يوم، إلى كل يوم قادم.</small><i>↗</i></button>
+      <button class="world-card" data-go="letters"><span>03 / LETTERS</span><b>رسائل لكِ</b><small>كلمات لكل مزاج ولكل وقت.</small><i>↗</i></button>
+      <button class="world-card" data-go="comics"><span>04 / COMIC FILES</span><b>عالم نورا</b><small>ملفات الشخصيات والعوالم المفضلة.</small><i>↗</i></button>
+      <button class="world-card" data-go="stars"><span>05 / CONSTELLATION</span><b>سماء خاصة</b><small>نجوم صغيرة تحمل أسماء ومعاني.</small><i>↗</i></button>
+      <button class="world-card" data-go="birthday"><span>06 / THE DAY</span><b>يومكِ المميز</b><small>العشرون من مارس.</small><i>↗</i></button>
+      <button class="world-card" data-go="games"><span>07 / PLAY TIME</span><b>وقت اللعب</b><small>تحديات صغيرة للمرح.</small><i>↗</i></button>
+      <button class="world-card" data-go="future"><span>08 / NEXT CHAPTER</span><b>ما ينتظرنا</b><small>أشياء كثيرة لم تحدث بعد.</small><i>↗</i></button>
+      <button class="world-card" data-go="surprise"><span>09 / SECRET BOX</span><b>شيء مخبأ</b><small>بعض الأشياء لا تظهر من أول مرة.</small><i>↗</i></button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="memories" data-color="#554b40">
+  <div class="section-wrap">
+    <p class="eyebrow">CHAPTER 04 · MEMORY ARCHIVE</p>
+    <h2>لحظات تستحق<br><em>أن تبقى.</em></h2>
+    <p class="lead">يمكن الصور ما تحكي كل شيء، لكنها ترجع لنا إحساس اللحظة.</p>
+    <div class="memory-grid">
+      <figure class="memory-item"><img src="memory-01.webp" alt="Memory 1"><figcaption><b>01 — A LITTLE MOMENT</b><span>تفصيل صغير من حكايتنا.</span></figcaption></figure>
+      <figure class="memory-item"><img src="memory-02.webp" alt="Memory 2"><figcaption><b>02 — THE WAY IT FELT</b><span>بعض اللحظات لا تحتاج شرحًا.</span></figcaption></figure>
+      <figure class="memory-item"><img src="memory-03.webp" alt="Memory 3"><figcaption><b>03 — STILL HERE</b><span>ذكرى تستحق مكانها.</span></figcaption></figure>
+      <figure class="memory-item"><img src="memory-04.webp" alt="Memory 4"><figcaption><b>04 — LITTLE DETAILS</b><span>أشياء قد تبدو عادية، لكنها ليست كذلك.</span></figcaption></figure>
+      <figure class="memory-item"><img src="memory-05.webp" alt="Memory 5"><figcaption><b>05 — ONE MORE PAGE</b><span>وما زال في الألبوم متسع.</span></figcaption></figure>
+    </div>
+    <div class="video-grid">
+      <video controls preload="metadata" playsinline src="memory-video-01.mp4"></video>
+      <video controls preload="metadata" playsinline src="memory-video-02.mp4"></video>
+      <video controls preload="metadata" playsinline src="memory-video-03.mp4"></video>
+    </div>
+    <p class="small-note">THE ARCHIVE IS NEVER REALLY COMPLETE.</p>
+  </div>
+</section>
+
+<section class="page" id="timeline" data-color="#51413e">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">CHAPTER 05 · OUR TIMELINE</p>
+    <h2>من هنا<br><em>بدأت الحكاية.</em></h2>
+    <div class="timeline">
+      <article><span class="time-dot"></span><time>20 MAR 2026</time><h3>يوم ميلادكِ</h3><p>يوم وُلدت فيه صاحبة عالم كامل من الأشياء التي تحبها.</p></article>
+      <article><span class="time-dot"></span><time>26 MAR 2026</time><h3>26:03:26</h3><p>تاريخ صار علامة خاصة. بداية فصل جديد.</p></article>
+      <article><span class="time-dot"></span><time>THE DAYS AFTER</time><h3>التفاصيل الصغيرة</h3><p>الأحاديث، الضحكات، واللحظات العادية.</p></article>
+      <article><span class="time-dot"></span><time>STILL UNWRITTEN</time><h3>الفصول القادمة</h3><p>هناك صفحات لم نكتبها بعد.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="letters" data-color="#60494f">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">CHAPTER 06 · LETTERS FOR YOU</p>
+    <h2>افتحي الرسالة<br><em>التي تشبه يومكِ.</em></h2>
+    <p class="lead">أحيانًا نحتاج كلمة، وأحيانًا نحتاج فقط أن نعرف أن هناك شخصًا يتمنى لنا الخير.</p>
+    <div class="letter-grid">
+      <button class="letter-card" data-letter="miss"><span>01</span><b>لما تشتاقين</b><small>OPEN WHEN YOU MISS ME</small></button>
+      <button class="letter-card" data-letter="sad"><span>02</span><b>لما يكون يومك صعب</b><small>OPEN ON A HARD DAY</small></button>
+      <button class="letter-card" data-letter="smile"><span>03</span><b>لما تكونين مبسوطة</b><small>OPEN WHEN YOU SMILE</small></button>
+      <button class="letter-card" data-letter="future"><span>04</span><b>للمستقبل</b><small>OPEN SOMEDAY</small></button>
+    </div>
+    <article class="letter-paper hidden" id="letterPaper">
+      <button class="close-letter" id="closeLetter">×</button>
+      <span class="eyebrow">A LETTER FOR NOURA</span>
+      <h3 id="letterTitle"></h3>
+      <p id="letterText"></p>
+      <span class="letter-sign">— always, N.</span>
+    </article>
+  </div>
+</section>
+
+<section class="page" id="comics" data-color="#101827">
+  <div class="section-wrap comic-section">
+    <p class="eyebrow">SPECIAL EDITION · NOURA'S UNIVERSE</p>
+    <h2>THE NOURA<br><em>COMIC ARCHIVE.</em></h2>
+    <p class="lead">ملفات الشخصيات والعوالم التي تحبينها. اختاري شخصية لتظهري تفاصيلها.</p>
+
+    <div class="comic-masthead">
+      <div>
+        <span>THE COLLECTOR'S EDITION</span>
+        <h3>NOURA'S<br><em>INFINITE UNIVERSE</em></h3>
+        <small>ANIME · HEROES · SPEED · MAGIC · MUSIC</small>
       </div>
-    </section>
+      <div class="comic-issue">ISSUE<br><strong>026</strong><br>2026</div>
+    </div>
 
-    <section class="page" id="clues" data-color="#9a7778">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">CHAPTER 02 · THE BEGINNING</p>
-        <h2>كل حكاية لها<br><em>ثلاث إشارات.</em></h2>
-        <p class="lead">قبل ما ندخل عالمنا، خلينا نرجع للحظة صغيرة. ثلاث إشارات، وكل واحدة تذكّرنا بشيء من الحكاية.</p>
-        <div class="clue-grid">
-          <button class="clue-card" data-clue="0">
-            <span class="clue-number">01</span><span class="clue-symbol">☾</span>
-            <strong>البداية</strong><small>كل شيء يبدأ بلحظة.</small><span class="clue-answer">26 مارس 2026</span>
-          </button>
-          <button class="clue-card" data-clue="1">
-            <span class="clue-number">02</span><span class="clue-symbol">✦</span>
-            <strong>التفاصيل</strong><small>أشياء صغيرة، ومعنى كبير.</small><span class="clue-answer">الذكريات التي نصنعها</span>
-          </button>
-          <button class="clue-card" data-clue="2">
-            <span class="clue-number">03</span><span class="clue-symbol">♡</span>
-            <strong>السبب</strong><small>الشخص الذي يجعلها مختلفة.</small><span class="clue-answer">نورا</span>
-          </button>
+    <div class="comic-toolbar">
+      <span>CHARACTER DATABASE</span>
+      <span id="characterCount">23 CHARACTERS</span>
+    </div>
+
+    <div class="character-stage" id="characterStage">
+      <div class="character-rail" id="characterRail"></div>
+
+      <article class="character-profile" id="characterProfile">
+        <div class="profile-art">
+          <img id="profileImage" src="kimi.webp" alt="Selected character">
+          <div class="profile-art-label">N&N CHARACTER FILE</div>
+          <div class="profile-art-number" id="profileNumber">001</div>
         </div>
-        <p class="clue-progress" id="clueProgress">اكتشفي الإشارات الثلاث لفتح عالمنا.</p>
-        <button class="primary-button" id="enterWorld" disabled>الدخول إلى عالمنا <span>←</span></button>
-      </div>
-    </section>
-
-    <section class="page" id="universe" data-color="#78877c">
-      <div class="section-wrap">
-        <p class="eyebrow">CHAPTER 03 · OUR UNIVERSE</p>
-        <h2>عالم صغير،<br><em>وتفاصيل لا تنتهي.</em></h2>
-        <p class="lead">هذا المكان ليس مجرد صفحات. هو دفتر مفتوح، فيه أشياء نحبها، وأشياء نتذكرها، وأشياء ما زلنا ننتظر أن نعيشها.</p>
-        <div class="world-grid">
-          <button class="world-card card-memory" data-go="memories"><span>01 / ARCHIVE</span><b>صندوق الذكريات</b><small>صور، لحظات، وأشياء لا نريد نسيانها.</small><i>↗</i></button>
-          <button class="world-card card-timeline" data-go="timeline"><span>02 / OUR TIME</span><b>خط الحكاية</b><small>من أول يوم، إلى كل يوم قادم.</small><i>↗</i></button>
-          <button class="world-card card-letters" data-go="letters"><span>03 / LETTERS</span><b>رسائل لكِ</b><small>كلمات لكل مزاج ولكل وقت.</small><i>↗</i></button>
-          <button class="world-card card-comics" data-go="comics"><span>04 / COMIC FILES</span><b>عالم نورا</b><small>كل العوالم والشخصيات التي تحبينها.</small><i>↗</i></button>
-          <button class="world-card card-stars" data-go="stars"><span>05 / CONSTELLATION</span><b>سماء خاصة</b><small>نجوم صغيرة تحمل أسماء ومعاني.</small><i>↗</i></button>
-          <button class="world-card card-birthday" data-go="birthday"><span>06 / THE DAY</span><b>يومكِ المميز</b><small>العشرون من مارس.</small><i>↗</i></button>
-          <button class="world-card card-games" data-go="games"><span>07 / PLAY TIME</span><b>وقت اللعب</b><small>تحديات صغيرة للمرح.</small><i>↗</i></button>
-          <button class="world-card card-future" data-go="future"><span>08 / NEXT CHAPTER</span><b>ما ينتظرنا</b><small>أشياء كثيرة لم تحدث بعد.</small><i>↗</i></button>
-          <button class="world-card card-surprise" data-go="surprise"><span>09 / SECRET BOX</span><b>شيء مخبأ</b><small>بعض الأشياء لا تظهر من أول مرة.</small><i>↗</i></button>
+        <div class="profile-info">
+          <div class="profile-meta">
+            <span id="profileUniverse">FORMULA ONE</span>
+            <span id="profileRole">DRIVER</span>
+          </div>
+          <h3 id="profileName">KIMI ANTONELLI</h3>
+          <p class="profile-description" id="profileDescription"></p>
+          <div class="profile-facts" id="profileFacts"></div>
+          <div class="profile-quote" id="profileQuote"></div>
+          <div class="profile-controls">
+            <button id="previousCharacter" aria-label="Previous character">←</button>
+            <span id="profileIndex">01 / 23</span>
+            <button id="nextCharacter" aria-label="Next character">→</button>
+          </div>
         </div>
-      </div>
-    </section>
+      </article>
+    </div>
 
-    <section class="page" id="memories" data-color="#a18b70">
-      <div class="section-wrap">
-        <p class="eyebrow">CHAPTER 04 · MEMORY ARCHIVE</p>
-        <h2>لحظات تستحق<br><em>أن تبقى.</em></h2>
-        <p class="lead">يمكن الصور ما تحكي كل شيء، لكنها ترجع لنا إحساس اللحظة. وهذا الأرشيف مساحة لكل ذكرى نحب نرجع لها.</p>
-        <div class="memory-grid">
-          <figure class="memory-item"><img src="memory-01.webp" alt="ذكرى 1" loading="lazy"><figcaption><b>01 — A LITTLE MOMENT</b><span>تفصيل صغير من حكايتنا.</span></figcaption></figure>
-          <figure class="memory-item"><img src="memory-02.webp" alt="ذكرى 2" loading="lazy"><figcaption><b>02 — THE WAY IT FELT</b><span>بعض اللحظات لا تحتاج شرحًا.</span></figcaption></figure>
-          <figure class="memory-item"><img src="memory-03.webp" alt="ذكرى 3" loading="lazy"><figcaption><b>03 — STILL HERE</b><span>ذكرى تستحق مكانها.</span></figcaption></figure>
-          <figure class="memory-item"><img src="memory-04.webp" alt="ذكرى 4" loading="lazy"><figcaption><b>04 — LITTLE DETAILS</b><span>أشياء قد تبدو عادية، لكنها ليست كذلك.</span></figcaption></figure>
-          <figure class="memory-item"><img src="memory-05.webp" alt="ذكرى 5" loading="lazy"><figcaption><b>05 — ONE MORE PAGE</b><span>وما زال في الألبوم متسع.</span></figcaption></figure>
-        </div>
-        <div class="video-grid">
-          <video controls preload="metadata" playsinline src="memory-video-01.mp4"></video>
-          <video controls preload="metadata" playsinline src="memory-video-02.mp4"></video>
-          <video controls preload="metadata" playsinline src="memory-video-03.mp4"></video>
-        </div>
-        <p class="small-note">THE ARCHIVE IS NEVER REALLY COMPLETE.</p>
-      </div>
-    </section>
+    <div class="comic-bottom-note">
+      <span>END OF FILE</span>
+      <span>THE STORY CONTINUES...</span>
+    </div>
+  </div>
+</section>
 
-    <section class="page" id="timeline" data-color="#8b7772">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">CHAPTER 05 · OUR TIMELINE</p>
-        <h2>من هنا<br><em>بدأت الحكاية.</em></h2>
-        <p class="lead">ليس المهم أن نعرف كل ما سيحدث. يكفي أننا نعرف أين بدأت هذه الصفحة.</p>
-        <div class="timeline">
-          <article><span class="time-dot"></span><time>20 MAR 2026</time><h3>يوم ميلادكِ</h3><p>يوم وُلدت فيه صاحبة عالم كامل من الأشياء التي تحبها، قبل أن تصبح جزءًا من حكايتي.</p></article>
-          <article><span class="time-dot"></span><time>26 MAR 2026</time><h3>26:03:26</h3><p>تاريخ صار علامة خاصة. بداية فصل جديد، وسبب كافٍ للاحتفاظ بالتفاصيل.</p></article>
-          <article><span class="time-dot"></span><time>THE DAYS AFTER</time><h3>التفاصيل الصغيرة</h3><p>الأحاديث، الضحكات، اللحظات العادية، وكل شيء جعل الأيام تحمل معنى مختلفًا.</p></article>
-          <article><span class="time-dot"></span><time>STILL UNWRITTEN</time><h3>الفصول القادمة</h3><p>هناك صفحات لم نكتبها بعد. وهذا أجمل ما في الحكاية.</p></article>
-        </div>
-      </div>
-    </section>
+<section class="page" id="stars" data-color="#202b3c">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">CHAPTER 08 · OUR CONSTELLATION</p>
+    <h2>حتى النجوم<br><em>لها حكايات.</em></h2>
+    <p class="lead">اضغطي على النجوم. بعضها يحمل كلمة، وبعضها يحمل تذكيرًا صغيرًا.</p>
+    <div class="star-map" id="starMap">
+      <button class="star s1" data-star="كل بداية جميلة تستحق أن نتذكرها.">✦</button>
+      <button class="star s2" data-star="التفاصيل الصغيرة تصنع أشياء كبيرة.">✦</button>
+      <button class="star s3" data-star="هناك دائمًا شيء جميل ينتظرنا.">✦</button>
+      <button class="star s4" data-star="بعض الأشخاص يشبهون النجوم.">✦</button>
+      <button class="star s5" data-star="احتفظي بالأشياء التي تجعلك سعيدة.">✦</button>
+      <button class="star s6" data-star="هذه السماء لها مكان لكِ.">✦</button>
+    </div>
+    <p class="star-message" id="starMessage">اختاري نجمة لتكتشفي رسالتها.</p>
+  </div>
+</section>
 
-    <section class="page" id="letters" data-color="#a77f82">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">CHAPTER 06 · LETTERS FOR YOU</p>
-        <h2>افتحي الرسالة<br><em>التي تشبه يومكِ.</em></h2>
-        <p class="lead">أحيانًا نحتاج كلمة، وأحيانًا نحتاج تذكيرًا، وأحيانًا نحتاج فقط أن نعرف أن هناك شخصًا يتمنى لنا الخير.</p>
-        <div class="letter-grid">
-          <button class="letter-card" data-letter="miss"><span>01</span><b>لما تشتاقين</b><small>OPEN WHEN YOU MISS ME</small></button>
-          <button class="letter-card" data-letter="sad"><span>02</span><b>لما يكون يومك صعب</b><small>OPEN ON A HARD DAY</small></button>
-          <button class="letter-card" data-letter="smile"><span>03</span><b>لما تكونين مبسوطة</b><small>OPEN WHEN YOU SMILE</small></button>
-          <button class="letter-card" data-letter="future"><span>04</span><b>للمستقبل</b><small>OPEN SOMEDAY</small></button>
-        </div>
-        <article class="letter-paper hidden" id="letterPaper">
-          <button class="close-letter" id="closeLetter" aria-label="إغلاق الرسالة">×</button>
-          <span class="eyebrow">A LETTER FOR NOURA</span>
-          <h3 id="letterTitle"></h3>
-          <p id="letterText"></p>
-          <span class="letter-sign">— always, N.</span>
-        </article>
-      </div>
-    </section>
+<section class="page" id="birthday" data-color="#624d53">
+  <div class="section-wrap narrow birthday-layout">
+    <p class="eyebrow">CHAPTER 09 · YOUR DAY</p>
+    <div class="birthday-flower">✿</div>
+    <h2>يوم ميلادكِ<br><em>يا نورا.</em></h2>
+    <div class="birthday-date"><span>20</span><i>MARCH</i><span>2027</span></div>
+    <p class="birthday-message">إلى نورا، أتمنى أن تكون كل سنة جديدة مليئة بالأشياء التي تحبينها، والفرص التي تستحقينها، واللحظات التي تجعلك فخورة بنفسك.</p>
+    <div class="countdown-box">
+      <span>UNTIL YOUR NEXT BIRTHDAY</span>
+      <div id="birthdayCountdown">جارٍ الحساب...</div>
+      <small>20 MARCH 2027</small>
+    </div>
+  </div>
+</section>
 
-    <section class="page" id="comics" data-color="#64768a">
-      <div class="section-wrap">
-        <p class="eyebrow">SPECIAL EDITION · NOURA'S UNIVERSE</p>
-        <h2>THE NOURA<br><em>COMIC FILES.</em></h2>
-        <p class="lead">ملف خاص بالعوالم التي تحبينها. من الأنمي إلى الأبطال الخارقين، من الملاعب إلى الموسيقى والسرعة. كل صفحة هنا نافذة إلى شيء يشبه ذوقك.</p>
-        <div class="comic-cover">
-          <div class="cover-top"><span>ISSUE Nº 026</span><span>THE COLLECTOR'S EDITION</span></div>
-          <div class="cover-title">NOURA'S<br>INFINITE<br><em>UNIVERSE</em></div>
-          <div class="cover-bottom"><span>ANIME · HEROES · SPEED · MAGIC</span><span>26 / 03 / 26</span></div>
-        </div>
-        <div class="comic-grid">
-          <article class="comic-panel panel-blue"><span>FILE 001 · FOOTBALL</span><h3>BLUE LOCK</h3><p>شخصيات بطموح كبير، منافسة لا تهدأ، وعالم يضع الشغف والتحدي في الواجهة.</p><b>MICHAEL KAISER · ALEXIS NESS</b></article>
-          <article class="comic-panel panel-red"><span>FILE 002 · HUMANITY</span><h3>ATTACK ON TITAN</h3><p>حكاية عن الحرية والاختيارات والروابط التي تتغير تحت ضغط العالم.</p><b>EREN · MIKASA</b></article>
-          <article class="comic-panel panel-orange"><span>FILE 003 · VOLLEYBALL</span><h3>HAIKYUU!!</h3><p>طاقة الفريق، الإصرار، واللحظات التي تجعل كل نقطة تستحق الاحتفال.</p><b>HINATA · OIKAWA</b></article>
-          <article class="comic-panel panel-dark"><span>FILE 004 · DEVILS & DREAMS</span><h3>CHAINSAW MAN</h3><p>عالم فوضوي وغريب، تتقاطع فيه الرغبات والمخاوف والعلاقات.</p><b>DENJI · REZE</b></article>
-          <article class="comic-panel panel-pink"><span>FILE 005 · WEB STORIES</span><h3>SPIDER-VERSE</h3><p>أكثر من عالم، أكثر من احتمال، وأبطال يثبتون أن البطولة لها وجوه كثيرة.</p><b>SPIDER-MAN · GWEN STACY</b></article>
-          <article class="comic-panel panel-green"><span>FILE 006 · WIZARDING WORLD</span><h3>HARRY POTTER</h3><p>عالم السحر والصداقة والأسرار، حيث تبدأ المغامرات من تفاصيل لا يتوقعها أحد.</p><b>HARRY POTTER · EMMA WATSON</b></article>
-          <article class="comic-panel panel-violet"><span>FILE 007 · MARVEL</span><h3>GODS & HEROES</h3><p>عوالم مارفل بكل أبطالها، حكاياتها، وصراعاتها التي لا تنتهي.</p><b>THOR · LOKI</b></article>
-          <article class="comic-panel panel-night"><span>FILE 008 · GOTHAM</span><h3>THE BAT FAMILY</h3><p>مدينة لا تنام، أقنعة وأسرار، وشخصيات صنعت لنفسها طريقًا خاصًا.</p><b>BATMAN · NIGHTWING · DAMIAN WAYNE · RED HOOD</b></article>
-          <article class="comic-panel panel-cyan"><span>FILE 009 · SPEED</span><h3>FORMULA ONE</h3><p>سرعة، تركيز، هندسة، وتفاصيل صغيرة قد تصنع الفارق في كل لفة.</p><b>KIMI ANTONELLI · MAX VERSTAPPEN · MERCEDES</b></article>
-          <article class="comic-panel panel-music"><span>FILE 010 · SOUNDTRACK</span><h3>OLIVIA RODRIGO</h3><p>أغانٍ تحمل مشاعرها في الكلمات، وتحوّل لحظات عابرة إلى شيء يبقى.</p><b>MUSIC · FEELINGS · STORIES</b></article>
-          <article class="comic-panel panel-rose"><span>FILE 011 · CHARACTERS</span><h3>THE OTHER STORIES</h3><p>شخصيات وحكايات لها مكانها الخاص في هذا الملف، ولكل واحدة سبب يجعلها مميزة.</p><b>KATHERINE · DAMIAN SALVATORE</b></article>
-        </div>
-        <p class="small-note">A COLLECTION OF THINGS THAT MAKE YOUR WORLD YOURS.</p>
-      </div>
-    </section>
+<section class="page" id="games" data-color="#34483f">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">CHAPTER 10 · PLAY TIME</p>
+    <h2>استراحة صغيرة،<br><em>وتحدي لطيف.</em></h2>
+    <div class="game-box">
+      <span class="eyebrow">GAME 01 · MEMORY MATCH</span>
+      <h3>اختبري ذاكرتك</h3>
+      <p>افتحي البطاقات وابحثي عن الأزواج المتطابقة.</p>
+      <div class="memory-game" id="memoryGame"></div>
+      <p class="game-status" id="gameStatus">الحركات: 0 · الأزواج: 0/6</p>
+      <button class="secondary-button" id="resetGame">إعادة اللعب</button>
+    </div>
+    <div class="game-box">
+      <span class="eyebrow">GAME 02 · QUICK CATCH</span>
+      <h3>التقطي النجمة</h3>
+      <p>اضغطي على النجمة كلما ظهرت، واجمعي أكبر عدد خلال 15 ثانية.</p>
+      <div class="catch-area" id="catchArea"><span>✦</span></div>
+      <div class="catch-row"><b id="catchStatus">النقاط: 0</b><b id="catchTime">الوقت: 15</b></div>
+      <button class="secondary-button" id="startCatch">ابدئي التحدي</button>
+    </div>
+  </div>
+</section>
 
-    <section class="page" id="stars" data-color="#28364b">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">CHAPTER 08 · OUR CONSTELLATION</p>
-        <h2>حتى النجوم<br><em>لها حكايات.</em></h2>
-        <p class="lead">اضغطي على النجوم. بعضها يحمل كلمة، وبعضها يحمل تذكيرًا صغيرًا.</p>
-        <div class="star-map" id="starMap">
-          <button class="star s1" data-star="كل بداية جميلة تستحق أن نتذكرها.">✦</button>
-          <button class="star s2" data-star="وجودك يضيف للتفاصيل معنى مختلفًا.">✧</button>
-          <button class="star s3" data-star="لا تنسي أن لكِ مكانًا خاصًا في هذه الحكاية.">✦</button>
-          <button class="star s4" data-star="الأيام القادمة تحمل فرصًا جديدة للفرح.">✧</button>
-          <button class="star s5" data-star="بعض الأشخاص يشبهون النجوم؛ يتركون أثرًا حتى من بعيد.">✦</button>
-          <button class="star s6" data-star="هذه السماء تذكير بأن الحكاية ما زالت مستمرة.">✧</button>
-          <span class="star-line line-a"></span><span class="star-line line-b"></span><span class="star-line line-c"></span>
-        </div>
-        <div class="star-message" id="starMessage">اختاري نجمة لتكتشفي رسالتها.</div>
-      </div>
-    </section>
+<section class="page" id="future" data-color="#3d5260">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">CHAPTER 11 · THE NEXT CHAPTER</p>
+    <h2>لم نصل للنهاية،<br><em>نحن في البداية.</em></h2>
+    <p class="lead">في المستقبل، قد نكتشف أماكن جديدة، نجرب أشياء لم نفكر فيها، ونضيف ذكريات لم تكن موجودة في هذا الأرشيف بعد.</p>
+    <div class="future-list">
+      <article><span>01</span><div><h3>أماكن جديدة</h3><p>مدن، شوارع، مقاهٍ، ومغامرات تستحق أن تُعاش.</p></div></article>
+      <article><span>02</span><div><h3>أشياء نتعلمها</h3><p>أفكار جديدة، مهارات، وأحلام نقترب منها خطوة خطوة.</p></div></article>
+      <article><span>03</span><div><h3>ذكريات إضافية</h3><p>صور وفيديوهات وقصص ستجد مكانها هنا يومًا ما.</p></div></article>
+    </div>
+    <div class="countdown-box"><span>UNTIL OUR NEXT ANNIVERSARY</span><div id="anniversaryCountdown">جارٍ الحساب...</div><small>26 MARCH 2027</small></div>
+  </div>
+</section>
 
-    <section class="page" id="birthday" data-color="#9b7779">
-      <div class="section-wrap narrow birthday-layout">
-        <p class="eyebrow">A DAY THAT MATTERS · 20 MARCH</p>
-        <div class="birthday-flower">✿</div>
-        <h2>هذا اليوم<br><em>يشبهكِ.</em></h2>
-        <p class="lead">في العشرين من مارس، بدأت حكاية إنسانة لها عالمها الخاص، وذوقها، وضحكتها، وتفاصيلها التي لا تشبه أحدًا.</p>
-        <div class="birthday-date"><span>20</span><i>MAR</i><span>2026</span></div>
-        <p class="birthday-message">كل سنة وأنتِ بخير يا نورا. أتمنى أن تكون السنوات القادمة مليئة بالأشياء التي تحبينها، والفرص التي تستحقينها، واللحظات التي تجعلك فخورة بنفسك.</p>
-        <div class="countdown-box"><span>NEXT BIRTHDAY IN</span><div id="birthdayCountdown">جارٍ الحساب...</div><small>20 MARCH 2027</small></div>
-      </div>
-    </section>
+<section class="page" id="surprise" data-color="#59464e">
+  <div class="section-wrap narrow surprise-layout">
+    <p class="eyebrow">CHAPTER 12 · A LITTLE SECRET</p>
+    <div class="gift-icon">♧</div>
+    <h2>هناك شيء<br><em>لكِ وحدكِ.</em></h2>
+    <p class="lead">ليس كل شيء يحتاج سببًا. أحيانًا نخبئ شيئًا جميلًا لمجرد أننا نريد أن نرى ابتسامة شخص نحبه.</p>
+    <button class="primary-button" id="giftBtn">افتحي المفاجأة ✦</button>
+    <div class="gift-reveal hidden" id="giftReveal">
+      <span>JUST FOR YOU</span>
+      <h3>يا نورا،</h3>
+      <p>أتمنى أن تتذكري دائمًا أن عالمك يستحق أن يكون واسعًا وجميلًا، وأن أحلامك تستحق المحاولة، وأنك لستِ مطالبة بأن تكوني مثالية حتى تكوني رائعة.</p>
+      <p>خذي وقتك، اضحكي كثيرًا، واصنعي أيامًا تحبين تذكرها.</p>
+      <b>— من شخص يتمنى لكِ كل الخير.</b>
+    </div>
+  </div>
+</section>
 
-    <section class="page" id="games" data-color="#78877c">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">CHAPTER 10 · PLAY TIME</p>
-        <h2>استراحة صغيرة،<br><em>وتحدي لطيف.</em></h2>
-        <p class="lead">ما كل شيء لازم يكون جدي. هنا مساحة للعب، للتجربة، ولشوية منافسة ودية.</p>
-        <div class="game-box">
-          <span class="eyebrow">GAME 01 · MEMORY MATCH</span><h3>اختبري ذاكرتك</h3>
-          <p>افتحي البطاقات وابحثي عن الأزواج المتطابقة.</p>
-          <div class="memory-game" id="memoryGame"></div>
-          <p class="game-status" id="gameStatus">الحركات: 0 · الأزواج: 0/6</p>
-          <button class="secondary-button" id="resetGame">إعادة اللعب</button>
-        </div>
-        <div class="game-box star-game-box">
-          <span class="eyebrow">GAME 02 · QUICK CATCH</span><h3>التقطي النجمة</h3>
-          <p>اضغطي على النجمة كلما ظهرت، واجمعي أكبر عدد خلال 15 ثانية.</p>
-          <div class="catch-area" id="catchArea"><span>✦</span></div>
-          <div class="catch-row"><b id="catchStatus">النقاط: 0</b><b id="catchTime">الوقت: 15</b></div>
-          <button class="secondary-button" id="startCatch">ابدئي التحدي</button>
-        </div>
-      </div>
-    </section>
+<section class="page" id="movie" data-color="#202b3d">
+  <div class="section-wrap narrow">
+    <p class="eyebrow">BONUS CHAPTER · THE MOVIE</p>
+    <h2>لو كانت حكايتنا<br><em>فيلمًا...</em></h2>
+    <div class="movie-poster">
+      <span>A STORY IN PROGRESS</span>
+      <h3>26:03:26</h3>
+      <p>NOURA & NIGHT</p>
+      <small>NO FINAL SCENE. JUST MORE CHAPTERS.</small>
+    </div>
+    <p class="lead">لن نعرف شكل كل مشهد قادم، لكن يمكننا أن نترك مساحة للمفاجآت.</p>
+  </div>
+</section>
 
-    <section class="page" id="future" data-color="#596c78">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">CHAPTER 11 · THE NEXT CHAPTER</p>
-        <h2>لم نصل للنهاية،<br><em>نحن في البداية.</em></h2>
-        <p class="lead">في المستقبل، قد نكتشف أماكن جديدة، نجرب أشياء لم نفكر فيها، ونضيف ذكريات لم تكن موجودة في هذا الأرشيف بعد.</p>
-        <div class="future-list">
-          <article><span>01</span><div><h3>أماكن جديدة</h3><p>مدن، شوارع، مقاهٍ، ومغامرات تستحق أن تُعاش.</p></div></article>
-          <article><span>02</span><div><h3>أشياء نتعلمها</h3><p>أفكار جديدة، مهارات، وأحلام نقترب منها خطوة خطوة.</p></div></article>
-          <article><span>03</span><div><h3>ذكريات إضافية</h3><p>صور وفيديوهات وقصص ستجد مكانها هنا يومًا ما.</p></div></article>
-        </div>
-        <div class="countdown-box"><span>UNTIL OUR NEXT ANNIVERSARY</span><div id="anniversaryCountdown">جارٍ الحساب...</div><small>26 MARCH 2027</small></div>
-      </div>
-    </section>
+<section class="page" id="ending" data-color="#111827">
+  <div class="section-wrap narrow ending-layout">
+    <p class="eyebrow">THE SECRET CHAPTER · UNLOCKED</p>
+    <div class="ending-symbol">∞</div>
+    <h2>هذه ليست<br><em>النهاية.</em></h2>
+    <p class="lead">وصلتِ إلى آخر صفحة في هذا الإصدار، لكن الحكاية نفسها لا تنتهي هنا. هناك أشياء لا تستطيع أي صفحة أن تحتويها، وأيام لم تأتِ بعد، وذكريات تنتظر أن نصنعها.</p>
+    <div class="ending-quote">“Some people become a beautiful part of your story, without even trying.”</div>
+    <p class="ending-sign">26 · 03 · 26<br>NOURA & NIGHT</p>
+    <button class="secondary-button" data-go="home">العودة إلى البداية ↗</button>
+  </div>
+</section>
 
-    <section class="page" id="surprise" data-color="#8e7376">
-      <div class="section-wrap narrow surprise-layout">
-        <p class="eyebrow">CHAPTER 12 · A LITTLE SECRET</p>
-        <div class="gift-icon">♧</div>
-        <h2>هناك شيء<br><em>لكِ وحدكِ.</em></h2>
-        <p class="lead">ليس كل شيء يحتاج سببًا. أحيانًا نخبئ شيئًا جميلًا لمجرد أننا نريد أن نرى ابتسامة شخص نحبه.</p>
-        <button class="primary-button" id="giftBtn">افتحي المفاجأة <span>✦</span></button>
-        <div class="gift-reveal hidden" id="giftReveal">
-          <span>JUST FOR YOU</span>
-          <h3>يا نورا،</h3>
-          <p>أتمنى أن تتذكري دائمًا أن عالمك يستحق أن يكون واسعًا وجميلًا، وأن أحلامك تستحق المحاولة، وأنك لستِ مطالبة بأن تكوني مثالية حتى تكوني رائعة.</p>
-          <p>خذي وقتك، اضحكي كثيرًا، واصنعي أيامًا تحبين تذكرها.</p>
-          <b>— من شخص يتمنى لكِ كل الخير.</b>
-        </div>
-      </div>
-    </section>
+</main>
 
-    <section class="page" id="movie" data-color="#202b3d">
-      <div class="section-wrap narrow">
-        <p class="eyebrow">BONUS CHAPTER · THE MOVIE</p>
-        <h2>لو كانت حكايتنا<br><em>فيلمًا...</em></h2>
-        <div class="movie-poster">
-          <span>A STORY IN PROGRESS</span>
-          <h3>26:03:26</h3>
-          <p>NOURA & NIGHT</p>
-          <small>NO FINAL SCENE. JUST MORE CHAPTERS.</small>
-        </div>
-        <p class="lead">لن نعرف شكل كل مشهد قادم، لكن يمكننا أن نترك مساحة للمفاجآت. بعض القصص أجمل عندما لا نعرف نهايتها من البداية.</p>
-      </div>
-    </section>
+<footer class="bottom-nav">
+  <button id="prevPage" aria-label="الصفحة السابقة">←</button>
+  <span id="chapterLabel">01 / 14 · HOME</span>
+  <button id="nextPage" aria-label="الصفحة التالية">→</button>
+</footer>
 
-    <section class="page" id="ending" data-color="#182638">
-      <div class="section-wrap narrow ending-layout">
-        <p class="eyebrow">THE SECRET CHAPTER · UNLOCKED</p>
-        <div class="ending-symbol">∞</div>
-        <h2>هذه ليست<br><em>النهاية.</em></h2>
-        <p class="lead">وصلتِ إلى آخر صفحة في هذا الإصدار، لكن الحكاية نفسها لا تنتهي هنا. هناك أشياء لا تستطيع أي صفحة أن تحتويها، وأيام لم تأتِ بعد، وذكريات تنتظر أن نصنعها.</p>
-        <div class="ending-quote">“Some people become a beautiful part of your story, without even trying.”</div>
-        <p class="ending-sign">26 · 03 · 26<br>NOURA & NIGHT</p>
-        <button class="secondary-button" data-go="home">العودة إلى البداية ↗</button>
-      </div>
-    </section>
-  </main>
+<audio id="ambientAudio" loop preload="none"></audio>
 
-  <footer class="bottom-nav">
-    <button id="prevPage" aria-label="الصفحة السابقة">←</button>
-    <span id="chapterLabel">01 / 13 · HOME</span>
-    <button id="nextPage" aria-label="الصفحة التالية">→</button>
-  </footer>
-
-  <audio id="ambientAudio" loop preload="none"></audio>
 </body>
 </html>
