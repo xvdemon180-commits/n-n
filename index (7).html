@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dceafa"><meta name="description" content="26:03:26 — Noura & Night. A little world made of us.">
+<title>26:03:26 — Noura & Night</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<header class="topbar"><a class="wordmark" href="#home">26:03:26 <small>NOURA & NIGHT</small></a><div class="tools"><button id="soundBtn" class="round" aria-label="Toggle music">♫ <span>Music</span></button><button id="langBtn" class="round">العربية</button></div></header>
+<audio id="ambientAudio" loop preload="none"></audio>
+<main>
+<section id="home" class="screen hero active">
+ <div class="orb orb-a"></div><div class="orb orb-b"></div>
+ <div class="hero-content"><p class="eyebrow">A LITTLE WORLD, MADE FOR TWO</p><h1>26<span>:</span>03<span>:</span>26</h1><p class="hero-sub">Some dates become a part of us.</p><button class="cta" data-go="clues">Enter our world <b>↗</b></button><div class="hint">A story waiting to be discovered <span>✧</span></div></div>
+ <div class="scroll-star">✦</div>
+</section>
+<section id="clues" class="screen page">
+ <div class="chapter"><span>CHAPTER 01</span><span>THE HIDDEN CLUES</span></div><h2>Every story leaves<br><em>a few little signs.</em></h2><p class="lead">Find the three stars hidden in this world. Each one remembers a piece of our beginning.</p>
+ <div class="clue-scene"><div class="moon"></div><button class="clue c1" data-clue="0" aria-label="Find clue one">✦</button><button class="clue c2" data-clue="1" aria-label="Find clue two">✧</button><button class="clue c3" data-clue="2" aria-label="Find clue three">✦</button><span class="scene-note">Look a little closer...</span></div>
+ <div class="clue-status"><span id="clueCount">0 / 3 stars found</span><div class="progress"><i id="clueProgress"></i></div></div><div id="clueMessage" class="notice">The first clue is waiting somewhere in the sky.</div>
+ <button id="unlockBtn" class="cta hidden">Open the gate <b>↗</b></button>
+</section>
+<section id="universe" class="screen page">
+ <div class="chapter"><span>CHAPTER 02</span><span>OUR LITTLE UNIVERSE</span></div><h2>A place made<br><em>of little moments.</em></h2><p class="lead">Choose a path. Some doors open now; others wait for their chapter.</p>
+ <div class="world-grid">
+  <button class="world-card wide" data-go="memories"><span class="symbol">♡</span><small>01 / THE PAST</small><strong>Our Memories</strong><span class="card-foot">Photos & little moments ↗</span></button>
+  <button class="world-card" data-go="timeline"><span class="symbol">⌁</span><small>02 / THE BEGINNING</small><strong>Our Timeline</strong><span class="card-foot">Every chapter ↗</span></button>
+  <button class="world-card" data-go="letters"><span class="symbol">✉</span><small>03 / LITTLE NOTES</small><strong>Open When...</strong><span class="card-foot">Words for every mood ↗</span></button>
+  <button class="world-card" data-go="stars"><span class="symbol">✧</span><small>04 / THE SKY</small><strong>Our Constellation</strong><span class="card-foot">A sky of memories ↗</span></button>
+  <button class="world-card" data-go="surprise"><span class="symbol">◇</span><small>05 / A SECRET</small><strong>The Surprise</strong><span class="card-foot">Something is waiting ↗</span></button>
+  <button class="world-card" data-go="movie"><span class="symbol">▷</span><small>06 / ON SCREEN</small><strong>Our Movie</strong><span class="card-foot">A story in frames ↗</span></button>
+  <button class="world-card" data-go="games"><span class="symbol">♧</span><small>07 / PLAY TIME</small><strong>Little Adventures</strong><span class="card-foot">Play together or solo ↗</span></button>
+  <button class="world-card wide" data-go="future"><span class="symbol">∞</span><small>08 / WHAT COMES NEXT</small><strong>Beyond Today</strong><span class="card-foot">The future is unwritten ↗</span></button>
+ </div>
+</section>
+<section id="memories" class="screen page"><div class="chapter"><span>CHAPTER 03</span><span>THE PAST</span></div><h2>Little moments,<br><em>kept forever.</em></h2><p class="lead">A few pieces of our story, just as they are.</p><div class="gallery">
+ <figure><img src="memory-01.webp" alt="A memory of Noura and Night" loading="lazy"><figcaption>A moment to keep</figcaption></figure>
+ <figure><img src="memory-02.webp" alt="A memory of Noura" loading="lazy"><figcaption>One of our little days</figcaption></figure>
+ <figure><img src="memory-03.webp" alt="A childhood memory" loading="lazy"><figcaption>Before this chapter</figcaption></figure>
+ <figure><img src="memory-04.webp" alt="A childhood memory" loading="lazy"><figcaption>Little pieces of us</figcaption></figure>
+ <figure><img src="memory-05.webp" alt="A playful memory" loading="lazy"><figcaption>And more to come</figcaption></figure></div>
+ <div class="video-grid"><video controls playsinline preload="metadata"><source src="memory-video-01.mp4" type="video/mp4"></video><video controls playsinline preload="metadata"><source src="memory-video-02.mp4" type="video/mp4"></video><video controls playsinline preload="metadata"><source src="memory-video-03.mp4" type="video/mp4"></video></div></section>
+<section id="timeline" class="screen page"><div class="chapter"><span>CHAPTER 04</span><span>THE BEGINNING</span></div><h2>One date.<br><em>A thousand moments.</em></h2><div class="timeline"><article><time>26 MAR 2026</time><h3>The beginning</h3><p>The day our story found its first page.</p></article><article><time>EVERY DAY AFTER</time><h3>Little things became memories</h3><p>And the ordinary started feeling a little more special.</p></article><article><time>THE NEXT CHAPTER</time><h3>Still being written</h3><p>There is so much more waiting for us.</p></article></div></section>
+<section id="letters" class="screen page"><div class="chapter"><span>CHAPTER 05</span><span>LITTLE NOTES</span></div><h2>Open when...<br><em>you need a little me.</em></h2><div class="letter-grid"><button class="letter-card" data-letter="miss">♡<b>you miss me</b><small>OPEN THIS NOTE</small></button><button class="letter-card" data-letter="sad">☁<b>you feel down</b><small>OPEN THIS NOTE</small></button><button class="letter-card" data-letter="smile">✧<b>you need a smile</b><small>OPEN THIS NOTE</small></button><button class="letter-card" data-letter="future">∞<b>you think of us</b><small>OPEN THIS NOTE</small></button></div><div id="letterReveal" class="reveal hidden"></div></section>
+<section id="stars" class="screen page"><div class="chapter"><span>CHAPTER 06</span><span>THE SKY</span></div><h2>Somewhere in the stars,<br><em>there is us.</em></h2><p class="lead">Tap a star and let it tell you something.</p><div class="constellation"><button data-star="The day our story began." style="--x:15%;--y:28%">✦</button><button data-star="A little distance cannot undo a real connection." style="--x:42%;--y:62%">✧</button><button data-star="The best chapters are still ahead." style="--x:72%;--y:24%">✦</button><button data-star="No matter how far, I hope we keep finding our way back." style="--x:83%;--y:72%">✧</button><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M15 28 L42 62 L72 24 L83 72"/></svg></div><div id="starMessage" class="notice">The sky is yours to explore.</div></section>
+<section id="surprise" class="screen page"><div class="chapter"><span>CHAPTER 07</span><span>A LITTLE SECRET</span></div><h2>Something is waiting<br><em>just for you.</em></h2><div class="gift-wrap"><div class="gift">✧</div></div><p class="lead">You found your way here. Take a breath, then open your surprise.</p><button id="giftBtn" class="cta">Unlock the surprise <b>↗</b></button><div id="giftReveal" class="reveal hidden">Noura, if I could make one wish for every chapter ahead, it would be this: may we stay close, no matter how far life takes us. ♡</div></section>
+<section id="movie" class="screen page"><div class="chapter"><span>CHAPTER 08</span><span>ON SCREEN</span></div><h2>Our story,<br><em>frame by frame.</em></h2><div class="movie-card"><div class="movie-poster"><span>26:03:26</span><b>NOURA<br><i>&</i> NIGHT</b><small>A STORY STILL IN THE MAKING</small></div><p>Starring two people, countless little moments, and a story with no final scene yet.</p><button class="cta" data-go="memories">Watch our memories <b>↗</b></button></div></section>
+<section id="games" class="screen page"><div class="chapter"><span>CHAPTER 09</span><span>PLAY TIME</span></div><h2>A little play<br><em>between chapters.</em></h2><div class="game-panel"><h3>Find the matching stars</h3><p>Turn over the cards and find all three pairs.</p><div id="memoryGame" class="memory-game"></div><p id="gameStatus" class="notice">Your little adventure starts here.</p><button id="resetGame" class="soft-btn">Shuffle again</button></div><div class="game-panel"><h3>Catch a wish</h3><p>Tap the glowing star before it moves. Get five to make a wish.</p><div class="catch-area" id="catchArea"><button id="catchStar">✦</button></div><p id="catchStatus" class="notice">Stars caught: 0 / 5</p></div></section>
+<section id="future" class="screen page"><div class="chapter"><span>CHAPTER 10</span><span>BEYOND TODAY</span></div><h2>Still choosing<br><em>the next chapter.</em></h2><div class="count-card"><small>NEXT ANNIVERSARY</small><strong id="countdown">—</strong><span>until 26 March 2027</span></div><div class="future-note"><span>✉</span><h3>To us in the future</h3><p>Whatever changes around us, I hope we never stop choosing to stay close.</p></div></section>
+<section id="ending" class="screen page ending"><div class="chapter"><span>FINAL CHAPTER</span><span>TO BE CONTINUED</span></div><div class="end-star">✦</div><h2>Our story doesn't<br><em>end here.</em></h2><p class="lead">If I had to choose again, I'd still find my way to you.</p><p class="signature">Noura & Night <span>♡</span></p><button class="soft-btn" data-go="universe">Explore our world again</button></section>
+</main>
+<nav class="bottom-nav"><button data-back>← Back</button><span id="chapterLabel">THE INVITATION</span><button data-next>Next →</button></nav>
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
