@@ -1,410 +1,742 @@
 (() => {
   "use strict";
 
-  const $ = (s, p = document) => p.querySelector(s);
-  const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+  const $ = (selector, parent = document) => parent.querySelector(selector);
+  const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
-  const pages = [
+  const pageIds = [
     "home", "clues", "universe", "memories", "timeline", "letters",
     "comics", "stars", "birthday", "games", "future", "surprise",
     "movie", "ending"
   ];
 
-  const colors = {
-    home: "#26394b", clues: "#987b7b", universe: "#788b80",
-    memories: "#a18b70", timeline: "#8b7772", letters: "#a77f82",
-    comics: "#64768a", stars: "#28364b", birthday: "#9b7779",
-    games: "#78877c", future: "#596c78", surprise: "#8e7376",
-    movie: "#303b4d", ending: "#182638"
-  };
+  const pageNames = [
+    "HOME", "THE BEGINNING", "OUR UNIVERSE", "MEMORY ARCHIVE",
+    "OUR TIMELINE", "LETTERS", "COMIC ARCHIVE", "CONSTELLATION",
+    "BIRTHDAY", "PLAY TIME", "NEXT CHAPTER", "A LITTLE SECRET",
+    "THE MOVIE", "SECRET CHAPTER"
+  ];
 
   const progressKey = "nn-260326-progress-v4";
-  const defaultProgress = { clues: [], visited: ["home"], secretUnlocked: false };
+  const defaultProgress = {
+    clues: [],
+    visited: ["home"],
+    secretUnlocked: false
+  };
 
-  let progress;
-  try {
-    progress = { ...defaultProgress, ...JSON.parse(localStorage.getItem(progressKey) || "{}") };
-    if (!Array.isArray(progress.clues)) progress.clues = [];
-    if (!Array.isArray(progress.visited)) progress.visited = ["home"];
-  } catch {
-    progress = { ...defaultProgress };
-  }
-
+  let progress = loadProgress();
   let currentPage = "home";
-  let transitioning = false;
-  let language = localStorage.getItem("nn-language") || "ar";
+  let isTransitioning = false;
 
-  const save = () => {
-    try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch {}
-  };
-
-  const translations = {
-    "A WORLD THAT BELONGS TO US": "عالم ينتمي إلينا",
-    "Some stories": "بعض الحكايات",
-    "feel like home.": "تشبه الوطن.",
-    "SCROLL THROUGH OUR LITTLE UNIVERSE": "تجوّل في عالمنا الصغير",
-    "ابدئي الحكاية": "Begin our story",
-    "كل حكاية لها": "Every story has",
-    "ثلاث إشارات.": "three clues.",
-    "قبل ما ندخل عالمنا، خلينا نرجع للحظة صغيرة. ثلاث إشارات، وكل واحدة تذكّرنا بشيء من الحكاية.": "Before entering our world, let's return to a little moment. Three clues, each holding a piece of our story.",
-    "البداية": "The Beginning",
-    "كل شيء يبدأ بلحظة.": "Everything starts with a moment.",
-    "التفاصيل": "The Details",
-    "أشياء صغيرة، ومعنى كبير.": "Little things, a bigger meaning.",
-    "السبب": "The Reason",
-    "الشخص الذي يجعلها مختلفة.": "The person who makes it different.",
-    "الدخول إلى عالمنا": "Enter Our World",
-    "عالم صغير،": "A little world,",
-    "وتفاصيل لا تنتهي.": "with endless details.",
-    "هذا المكان ليس مجرد صفحات. هو دفتر مفتوح، فيه أشياء نحبها، وأشياء نتذكرها، وأشياء ما زلنا ننتظر أن نعيشها.": "This is more than a collection of pages. It is an open journal of things we love, memories we keep, and moments we have yet to live.",
-    "صندوق الذكريات": "Memory Archive",
-    "صور، لحظات، وأشياء لا نريد نسيانها.": "Photos, moments, and things we never want to forget.",
-    "خط الحكاية": "Our Timeline",
-    "من أول يوم، إلى كل يوم قادم.": "From the first day to every day ahead.",
-    "رسائل لكِ": "Letters for You",
-    "كلمات لكل مزاج ولكل وقت.": "Words for every mood and moment.",
-    "عالم نورا": "Noura's Universe",
-    "كل العوالم والشخصيات التي تحبينها.": "All the worlds and characters you love.",
-    "سماء خاصة": "Our Constellation",
-    "نجوم صغيرة تحمل أسماء ومعاني.": "Little stars with names and meanings.",
-    "يومكِ المميز": "Your Special Day",
-    "وقت اللعب": "Play Time",
-    "تحديات صغيرة للمرح.": "Little challenges just for fun.",
-    "ما ينتظرنا": "What's Ahead",
-    "أشياء كثيرة لم تحدث بعد.": "So many things are yet to happen.",
-    "شيء مخبأ": "A Little Secret",
-    "بعض الأشياء لا تظهر من أول مرة.": "Some things reveal themselves later.",
-    "لحظات تستحق": "Moments Worth",
-    "أن تبقى.": "Keeping.",
-    "يمكن الصور ما تحكي كل شيء، لكنها ترجع لنا إحساس اللحظة. وهذا الأرشيف مساحة لكل ذكرى نحب نرجع لها.": "Photos may not tell the whole story, but they bring back the feeling. This archive is a place for every memory we want to revisit.",
-    "تفصيل صغير من حكايتنا.": "A little detail from our story.",
-    "بعض اللحظات لا تحتاج شرحًا.": "Some moments need no explanation.",
-    "ذكرى تستحق مكانها.": "A memory worth keeping.",
-    "أشياء قد تبدو عادية، لكنها ليست كذلك.": "Things that may look ordinary, but aren't.",
-    "وما زال في الألبوم متسع.": "There is still room in this album.",
-    "من هنا": "This Is Where",
-    "بدأت الحكاية.": "Our Story Began.",
-    "ليس المهم أن نعرف كل ما سيحدث. يكفي أننا نعرف أين بدأت هذه الصفحة.": "We don't need to know everything that will happen. It is enough to know where this page began.",
-    "يوم ميلادكِ": "Your Birthday",
-    "التفاصيل الصغيرة": "The Little Things",
-    "الأحاديث، الضحكات، اللحظات العادية، وكل شيء جعل الأيام تحمل معنى مختلفًا.": "Conversations, laughter, ordinary moments, and everything that made the days mean more.",
-    "الفصول القادمة": "The Chapters Ahead",
-    "هناك صفحات لم نكتبها بعد. وهذا أجمل ما في الحكاية.": "There are pages we haven't written yet. That is the beautiful part.",
-    "افتحي الرسالة": "Open the Letter",
-    "التي تشبه يومكِ.": "That Matches Your Day.",
-    "أحيانًا نحتاج كلمة، وأحيانًا نحتاج تذكيرًا، وأحيانًا نحتاج فقط أن نعرف أن هناك شخصًا يتمنى لنا الخير.": "Sometimes we need a kind word, a reminder, or simply to know someone wishes us well.",
-    "لما تشتاقين": "When You Miss Me",
-    "لما يكون يومك صعب": "On a Difficult Day",
-    "لما تكونين مبسوطة": "When You're Happy",
-    "للمستقبل": "For the Future",
-    "كل سنة وأنتِ بخير يا نورا. أتمنى أن تكون السنوات القادمة مليئة بالأشياء التي تحبينها، والفرص التي تستحقينها، واللحظات التي تجعلك فخورة بنفسك.": "Happy birthday, Noura. May the years ahead be filled with the things you love, opportunities you deserve, and moments that make you proud of yourself.",
-    "استراحة صغيرة،": "A Little Break,",
-    "وتحدي لطيف.": "A Little Challenge.",
-    "ما كل شيء لازم يكون جدي. هنا مساحة للعب، للتجربة، ولشوية منافسة ودية.": "Not everything has to be serious. This is a space to play, experiment, and enjoy a little friendly competition.",
-    "اختبري ذاكرتك": "Test Your Memory",
-    "افتحي البطاقات وابحثي عن الأزواج المتطابقة.": "Flip the cards and find the matching pairs.",
-    "إعادة اللعب": "Play Again",
-    "التقطي النجمة": "Catch the Star",
-    "اضغطي على النجمة كلما ظهرت، واجمعي أكبر عدد خلال 15 ثانية.": "Tap the star whenever it appears. Collect as many as you can in 15 seconds.",
-    "ابدئي التحدي": "Start Challenge",
-    "لم نصل للنهاية،": "We're Not at the End,",
-    "نحن في البداية.": "We're Just Beginning.",
-    "في المستقبل، قد نكتشف أماكن جديدة، نجرب أشياء لم نفكر فيها، ونضيف ذكريات لم تكن موجودة في هذا الأرشيف بعد.": "In the future, we may discover new places, try things we never imagined, and add memories that have not yet found their place in this archive.",
-    "أماكن جديدة": "New Places",
-    "مدن، شوارع، مقاهٍ، ومغامرات تستحق أن تُعاش.": "Cities, streets, cafés, and adventures worth experiencing.",
-    "أشياء نتعلمها": "Things We'll Learn",
-    "أفكار جديدة، مهارات، وأحلام نقترب منها خطوة خطوة.": "New ideas, skills, and dreams we'll approach one step at a time.",
-    "ذكريات إضافية": "More Memories",
-    "صور وفيديوهات وقصص ستجد مكانها هنا يومًا ما.": "Photos, videos, and stories that will find their place here one day.",
-    "هناك شيء": "There Is Something",
-    "لكِ وحدكِ.": "Just for You.",
-    "ليس كل شيء يحتاج سببًا. أحيانًا نخبئ شيئًا جميلًا لمجرد أننا نريد أن نرى ابتسامة شخص نحبه.": "Not everything needs a reason. Sometimes we hide something lovely just to see someone we love smile.",
-    "افتحي المفاجأة": "Open Your Surprise",
-    "لو كانت حكايتنا": "If Our Story Were",
-    "فيلمًا...": "A Movie...",
-    "لن نعرف شكل كل مشهد قادم، لكن يمكننا أن نترك مساحة للمفاجآت. بعض القصص أجمل عندما لا نعرف نهايتها من البداية.": "We may not know what every coming scene looks like, but we can leave room for surprises. Some stories are better when we don't know the ending.",
-    "هذه ليست": "This Is Not",
-    "النهاية.": "The End.",
-    "وصلتِ إلى آخر صفحة في هذا الإصدار، لكن الحكاية نفسها لا تنتهي هنا. هناك أشياء لا تستطيع أي صفحة أن تحتويها، وأيام لم تأتِ بعد، وذكريات تنتظر أن نصنعها.": "You've reached the last page of this edition, but our story doesn't end here. Some things are too big for any page, some days are still ahead, and some memories are waiting for us to make them.",
-    "العودة إلى البداية ↗": "Back to the Beginning ↗",
-    "اختاري نجمة لتكتشفي رسالتها.": "Choose a star to discover its message.",
-    "كل بداية جميلة تستحق أن نتذكرها.": "Every beautiful beginning deserves to be remembered.",
-    "وجودك يضيف للتفاصيل معنى مختلفًا.": "Your presence gives the little details a different meaning.",
-    "لا تنسي أن لكِ مكانًا خاصًا في هذه الحكاية.": "Never forget that you have a special place in this story.",
-    "الأيام القادمة تحمل فرصًا جديدة للفرح.": "The days ahead hold new chances for happiness.",
-    "بعض الأشخاص يشبهون النجوم؛ يتركون أثرًا حتى من بعيد.": "Some people are like stars; they leave a mark even from afar.",
-    "هذه السماء تذكير بأن الحكاية ما زالت مستمرة.": "This sky is a reminder that our story is still unfolding."
-  };
-
-  // Capture the original Arabic text once, then translate individual text nodes.
-  const textNodes = [];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    if (node.nodeValue.trim()) {
-      textNodes.push({ node, original: node.nodeValue.trim() });
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(progressKey));
+      if (saved && Array.isArray(saved.visited) && Array.isArray(saved.clues)) {
+        return { ...defaultProgress, ...saved };
+      }
+    } catch (error) {
+      console.warn("Could not load progress:", error);
     }
+    return { ...defaultProgress };
   }
 
-  function translatePage() {
-    const english = language === "en";
-    document.documentElement.lang = english ? "en" : "ar";
-    document.documentElement.dir = english ? "ltr" : "rtl";
-
-    textNodes.forEach(item => {
-      const original = item.original;
-      const translated = translations[original];
-      item.node.nodeValue = item.node.nodeValue.replace(
-        original,
-        english && translated ? translated : original
-      );
-    });
-
-    // Restore and reapply translations without accumulating changes.
-    if (!english) {
-      textNodes.forEach(item => { item.node.nodeValue = item.original; });
-    } else {
-      textNodes.forEach(item => {
-        if (translations[item.original]) item.node.nodeValue = item.node.nodeValue.replace(item.original, translations[item.original]);
-      });
+  function saveProgress() {
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(progress));
+    } catch (error) {
+      console.warn("Could not save progress:", error);
     }
-
-    const toggle = $("#languageToggle");
-    if (toggle) toggle.textContent = english ? "العربية" : "English";
-    localStorage.setItem("nn-language", language);
-    updateNavigation();
-    updateClues();
-    updateGameStatus();
-  }
-
-  function installLanguageButton() {
-    const actions = $(".top-actions");
-    if (!actions || $("#languageToggle")) return;
-    const button = document.createElement("button");
-    button.id = "languageToggle";
-    button.className = "icon-button language-button";
-    button.type = "button";
-    button.textContent = language === "en" ? "العربية" : "English";
-    button.addEventListener("click", () => {
-      language = language === "ar" ? "en" : "ar";
-      translatePage();
-    });
-    actions.prepend(button);
   }
 
   function updateNavigation() {
-    const index = pages.indexOf(currentPage);
+    const index = pageIds.indexOf(currentPage);
     const label = $("#chapterLabel");
+    const prev = $("#prevPage");
+    const next = $("#nextPage");
+
     if (label) {
-      const names = language === "en"
-        ? ["HOME", "THE BEGINNING", "OUR UNIVERSE", "MEMORY ARCHIVE", "OUR TIMELINE", "LETTERS", "COMIC FILES", "CONSTELLATION", "BIRTHDAY", "PLAY TIME", "NEXT CHAPTER", "A LITTLE SECRET", "THE MOVIE", "SECRET CHAPTER"]
-        : ["الرئيسية", "البداية", "عالمنا", "الذكريات", "خط الحكاية", "الرسائل", "عالم نورا", "النجوم", "عيد الميلاد", "الألعاب", "المستقبل", "المفاجأة", "الفيلم", "النهاية"];
-      label.textContent = `${String(index + 1).padStart(2, "0")} / 14 · ${names[index]}`;
+      label.textContent =
+        `${String(index + 1).padStart(2, "0")} / ${pageIds.length} · ${pageNames[index]}`;
     }
-    if ($("#prevPage")) $("#prevPage").disabled = index <= 0;
-    if ($("#nextPage")) $("#nextPage").disabled = index >= pages.length - 1;
+
+    if (prev) prev.disabled = index <= 0;
+    if (next) next.disabled = index >= pageIds.length - 1;
   }
 
-  function checkSecret() {
-    const required = ["memories", "timeline", "letters", "comics", "stars", "birthday", "games", "future", "surprise"];
-    progress.secretUnlocked = required.every(id => progress.visited.includes(id));
-    const endingButton = $('[data-go="ending"]');
-    if (endingButton) endingButton.classList.toggle("hidden", !progress.secretUnlocked);
-  }
-
-  function showPage(id, animate = true) {
-    if (!pages.includes(id) || transitioning || id === currentPage) return;
-    if (id === "ending" && !progress.secretUnlocked) return;
+  function showPage(id) {
+    if (!pageIds.includes(id) || isTransitioning || id === currentPage) return;
 
     const target = document.getElementById(id);
-    const wipe = $("#pageWipe");
     if (!target) return;
 
-    const color = colors[id] || target.dataset.color || "#182638";
-    const finish = () => {
-      $$(".page").forEach(page => page.classList.remove("active"));
-      target.classList.add("active");
-      currentPage = id;
-      document.body.style.backgroundColor = color;
-      document.documentElement.style.backgroundColor = color;
-      document.querySelector(".topbar").style.backgroundColor = color + "dd";
-      document.querySelector(".bottom-nav").style.backgroundColor = color + "dd";
-      progress.visited = [...new Set([...progress.visited, id])];
-      checkSecret();
-      save();
-      updateNavigation();
-      window.scrollTo({ top: 0, behavior: "instant" });
-    };
+    isTransitioning = true;
 
-    if (!animate || !wipe) {
-      finish();
-      return;
+    $$(".page").forEach(page => page.classList.remove("active"));
+    target.classList.add("active");
+
+    currentPage = id;
+
+    const color = target.dataset.color || "#111827";
+    document.body.style.backgroundColor = color;
+
+    progress.visited = [...new Set([...progress.visited, id])];
+    checkSecretUnlock();
+    saveProgress();
+    updateNavigation();
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    updateBirthdayCountdown();
+    updateAnniversaryCountdown();
+
+    if (id === "ending") {
+      progress.secretUnlocked = true;
+      saveProgress();
     }
 
-    transitioning = true;
-    wipe.style.setProperty("--wipe-color", color);
-    wipe.classList.remove("run");
-    void wipe.offsetWidth;
-    wipe.classList.add("run");
+    window.setTimeout(() => {
+      isTransitioning = false;
+    }, 500);
+  }
 
-    setTimeout(finish, 390);
-    setTimeout(() => {
-      wipe.classList.remove("run");
-      transitioning = false;
-    }, 880);
+  function checkSecretUnlock() {
+    const required = [
+      "memories", "timeline", "letters", "comics",
+      "stars", "birthday", "games", "future", "surprise"
+    ];
+
+    const unlocked = required.every(id => progress.visited.includes(id));
+    progress.secretUnlocked = unlocked;
+
+    const endingCard = $('[data-go="ending"]');
+    if (endingCard) endingCard.classList.toggle("hidden", !unlocked);
   }
 
   $$("[data-go]").forEach(button => {
-    button.addEventListener("click", () => showPage(button.dataset.go));
+    button.addEventListener("click", () => {
+      const destination = button.dataset.go;
+      if (destination === "ending" && !progress.secretUnlocked) return;
+      showPage(destination);
+    });
   });
 
   $("#prevPage")?.addEventListener("click", () => {
-    const i = pages.indexOf(currentPage);
-    if (i > 0) showPage(pages[i - 1]);
+    const index = pageIds.indexOf(currentPage);
+    if (index > 0) showPage(pageIds[index - 1]);
   });
 
   $("#nextPage")?.addEventListener("click", () => {
-    const i = pages.indexOf(currentPage);
-    if (i < pages.length - 1) showPage(pages[i + 1]);
+    const index = pageIds.indexOf(currentPage);
+    if (index < pageIds.length - 1) {
+      const next = pageIds[index + 1];
+      if (next !== "ending" || progress.secretUnlocked) showPage(next);
+    }
   });
+
+  /* LANGUAGE */
+
+  let currentLanguage = "ar";
+
+  const languageButton = $("#languageBtn");
+
+  languageButton?.addEventListener("click", () => {
+    currentLanguage = currentLanguage === "ar" ? "en" : "ar";
+
+    document.body.classList.toggle("english-mode", currentLanguage === "en");
+    document.documentElement.lang = currentLanguage;
+    document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+
+    languageButton.textContent = currentLanguage === "ar" ? "EN" : "AR";
+
+    $$("[data-ar][data-en]").forEach(element => {
+      element.textContent =
+        currentLanguage === "ar" ? element.dataset.ar : element.dataset.en;
+    });
+  });
+
+  /* CLUES */
 
   const clueCards = $$(".clue-card");
 
   function updateClues() {
     clueCards.forEach(card => {
-      card.classList.toggle("open", progress.clues.includes(Number(card.dataset.clue)));
+      const number = Number(card.dataset.clue);
+      card.classList.toggle("open", progress.clues.includes(number));
     });
+
     const count = progress.clues.length;
     const status = $("#clueProgress");
-    if (status) status.textContent = language === "en"
-      ? `${count} of 3 clues discovered.`
-      : count === 3 ? "اكتملت الإشارات الثلاث. صار عالمنا جاهزًا." : `اكتشفتِ ${count} من 3 إشارات.`;
-    if ($("#enterWorld")) $("#enterWorld").disabled = count < 3;
+    const enter = $("#enterWorld");
+
+    if (status) {
+      status.textContent = count === 3
+        ? "اكتملت الإشارات الثلاث. صار عالمنا جاهزًا."
+        : `اكتشفتِ ${count} من 3 إشارات.`;
+    }
+
+    if (enter) enter.disabled = count < 3;
   }
 
-  clueCards.forEach(card => card.addEventListener("click", () => {
-    const number = Number(card.dataset.clue);
-    if (!progress.clues.includes(number)) {
-      progress.clues.push(number);
-      save();
-      updateClues();
-    }
-  }));
+  clueCards.forEach(card => {
+    card.addEventListener("click", () => {
+      const number = Number(card.dataset.clue);
+
+      if (!progress.clues.includes(number)) {
+        progress.clues.push(number);
+        progress.clues.sort((a, b) => a - b);
+        saveProgress();
+        updateClues();
+      }
+    });
+  });
 
   $("#enterWorld")?.addEventListener("click", () => {
     if (progress.clues.length === 3) showPage("universe");
   });
 
+  updateClues();
+  checkSecretUnlock();
+
+  /* LETTERS */
+
   const letters = {
     miss: {
-      ar: ["لما تشتاقين...", "يا نورا،\n\nلو وصلتي لهذه الرسالة لأنك تشتاقين، فأحب أقول لك إن المسافة أو انشغال الأيام ما يلغي قيمة الأشخاص عندنا.\n\nخذي نفسًا، وابتسمي شوي. تذكري الأشياء الحلوة، والأحاديث التي جعلت يومك أخف، واللحظات التي تستحق أن نرجع لها.\n\nأتمنى أن يكون يومك لطيفًا، وأن تجدي دائمًا سببًا صغيرًا يفرح قلبك."],
-      en: ["When You Miss Me...", "Dear Noura,\n\nIf you're reading this because you miss me, remember that distance and busy days never erase the value of the people we hold close.\n\nTake a breath and smile a little. Remember the lovely moments and conversations that made your days lighter.\n\nI hope your day is gentle, and that you always find a little reason to smile."]
+      title: "لما تشتاقين...",
+      text: `يا نورا،
+
+لو وصلتي لهذه الرسالة لأنك تشتاقين، فأحب أقول لك إن المسافة أو انشغال الأيام ما يلغي قيمة الأشخاص عندنا.
+
+خذي نفسًا، وابتسمي شوي. تذكري الأشياء الحلوة، والأحاديث التي جعلت يومك أخف، واللحظات التي تستحق أن نرجع لها.
+
+أتمنى أن يكون يومك لطيفًا، وأن تجدي دائمًا سببًا صغيرًا يفرح قلبك.`
     },
     sad: {
-      ar: ["في الأيام الصعبة...", "نورا،\n\nمو لازم تكونين بخير طول الوقت، ومو لازم تملكين إجابة لكل شيء الآن.\n\nخذي وقتك. ارتاحي إذا تعبتي، وابدئي من جديد إذا احتجتي. يوم سيئ لا يعني حياة سيئة.\n\nأنتِ تستحقين الهدوء والراحة والفرح."],
-      en: ["On Difficult Days...", "Noura,\n\nYou don't have to be okay all the time, and you don't need an answer for everything right now.\n\nTake your time. Rest when you're tired, and begin again when you need to. One bad day doesn't mean a bad life.\n\nYou deserve peace, rest, and happiness."]
+      title: "في الأيام الصعبة...",
+      text: `نورا،
+
+مو لازم تكونين بخير طول الوقت، ومو لازم تملكين إجابة لكل شيء الآن.
+
+خذي وقتك. ارتاحي إذا تعبتي، وابدئي من جديد إذا احتجتي. يوم سيئ لا يعني حياة سيئة، وتعثر واحد لا يقلل من كل الأشياء الجميلة التي فيك.
+
+أتمنى أن تتعاملي مع نفسك بلطف، مثلما تتعاملين مع الأشخاص الذين تحبينهم.
+أنتِ تستحقين الهدوء والراحة والفرح.`
     },
     smile: {
-      ar: ["لما تكونين مبسوطة...", "يا أجمل نورا،\n\nأتمنى أن تطول هذه اللحظة، وأن يكون يومك مليئًا بالأشياء التي تحبينها.\n\nلا تقللي من قيمة فرحتك مهما كان سببها بسيطًا. احتفظي بهذا الشعور، واصنعي منه ذكرى ترجعين لها عندما تحتاجين ابتسامة جديدة."],
-      en: ["When You're Happy...", "Dear Noura,\n\nI hope this moment lasts, and that your day is full of the things you love.\n\nNever underestimate your happiness, no matter how small its reason may seem. Keep this feeling as a memory to return to whenever you need another smile."]
+      title: "لما تكونين مبسوطة...",
+      text: `يا أجمل نورا،
+
+أتمنى أن تطول هذه اللحظة، وأن يكون يومك مليئًا بالأشياء التي تحبينها.
+
+لا تقللي من قيمة فرحتك مهما كان سببها بسيطًا. الأغاني، الضحكات، الإنجازات الصغيرة، أو حتى يوم هادئ بلا مشاكل.
+
+احتفظي بهذا الشعور، واصنعي منه ذكرى ترجعين لها عندما تحتاجين ابتسامة جديدة.`
     },
     future: {
-      ar: ["رسالة من اليوم إلى المستقبل...", "إلى نورا في الأيام القادمة،\n\nأتمنى أنك ما زلتِ تلاحقين أحلامك، وتكتشفين أشياء جديدة، وتمنحين نفسك فرصة لتجربة ما تحبين.\n\nأتمنى أن تكوني فخورة بالطريق الذي قطعتيه، حتى بالأيام التي لم تكن سهلة.\n\nلا تنسي الأشياء التي تحبينها، ولا تتخلي عن فضولك تجاه العالم."],
-      en: ["A Letter to the Future...", "To Noura in the days ahead,\n\nI hope you're still chasing your dreams, discovering new things, and giving yourself the chance to try what you love.\n\nI hope you're proud of the road you've travelled, even through the difficult days.\n\nNever forget the things you love or your curiosity about the world."]
+      title: "رسالة من اليوم إلى المستقبل...",
+      text: `إلى نورا في الأيام القادمة،
+
+أتمنى أنك ما زلتِ تلاحقين أحلامك، وتكتشفين أشياء جديدة، وتمنحين نفسك فرصة لتجربة ما تحبين.
+
+أتمنى أن تكوني فخورة بالطريق الذي قطعتيه، حتى بالأيام التي لم تكن سهلة.
+
+لا تنسي الأشياء التي تحبينها، ولا تتخلي عن فضولك تجاه العالم.
+هذه الصفحة تذكير بسيط بأن أمامك الكثير من اللحظات الجميلة التي لم تحدث بعد.`
     }
   };
 
-  $$(".letter-card").forEach(card => card.addEventListener("click", () => {
-    const letter = letters[card.dataset.letter];
-    if (!letter) return;
-    $("#letterTitle").textContent = letter[language][0];
-    $("#letterText").textContent = letter[language][1];
-    $("#letterPaper").classList.remove("hidden");
-    $("#letterPaper").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }));
+  $$(".letter-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const letter = letters[card.dataset.letter];
+      if (!letter) return;
 
-  $("#closeLetter")?.addEventListener("click", () => $("#letterPaper").classList.add("hidden"));
+      $("#letterTitle").textContent = letter.title;
+      $("#letterText").textContent = letter.text;
+      $("#letterPaper").classList.remove("hidden");
+      $("#letterPaper").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
 
-  $$("[data-star]").forEach(star => star.addEventListener("click", () => {
-    const index = $$("[data-star]").indexOf(star);
-    const en = [
-      "Every beautiful beginning deserves to be remembered.",
-      "Your presence gives the little details a different meaning.",
-      "Never forget that you have a special place in this story.",
-      "The days ahead hold new chances for happiness.",
-      "Some people are like stars; they leave a mark even from afar.",
-      "This sky is a reminder that our story is still unfolding."
-    ];
-    $("#starMessage").textContent = language === "en" ? en[index] : star.dataset.star;
-  }));
+  $("#closeLetter")?.addEventListener("click", () => {
+    $("#letterPaper").classList.add("hidden");
+  });
+
+  /* CHARACTER DATABASE */
+
+  const characters = [
+    {
+      id: "kimi",
+      name: "KIMI ANTONELLI",
+      universe: "FORMULA ONE",
+      role: "DRIVER",
+      description: "سائق إيطالي في الفورمولا 1، يقود مع فريق مرسيدس. يتميز بالسرعة والهدوء والطموح، ويُعد من أبرز المواهب الشابة في رياضة المحركات.",
+      facts: [["NATIONALITY", "Italian"], ["TEAM", "Mercedes-AMG"], ["NUMBER", "12"], ["CATEGORY", "Formula 1"]],
+      quote: "THE NEXT GENERATION OF SPEED.",
+      image: "kimi.webp"
+    },
+    {
+      id: "max",
+      name: "MAX VERSTAPPEN",
+      universe: "FORMULA ONE",
+      role: "DRIVER",
+      description: "سائق هولندي في الفورمولا 1، معروف بأسلوبه الهجومي وثباته وقدرته على المنافسة تحت الضغط.",
+      facts: [["NATIONALITY", "Dutch"], ["TEAM", "Red Bull Racing"], ["CATEGORY", "Formula 1"], ["SPECIALTY", "Race pace"]],
+      quote: "BUILT FOR THE LIMIT.",
+      image: "max.webp"
+    },
+    {
+      id: "nightwing",
+      name: "NIGHTWING",
+      universe: "DC · GOTHAM",
+      role: "HERO",
+      description: "ديك غرايسون، أول روبن سابقًا، أصبح نايت وينغ وبطلًا مستقلًا. يجمع بين المهارة البهلوانية والقيادة والذكاء.",
+      facts: [["REAL NAME", "Dick Grayson"], ["IDENTITY", "Nightwing"], ["AFFILIATION", "Bat-Family"], ["SKILLS", "Acrobatics · Combat"]],
+      quote: "THE LIGHT OF BLÜDHAVEN.",
+      image: "nightwing.webp"
+    },
+    {
+      id: "batman",
+      name: "BATMAN",
+      universe: "DC · GOTHAM",
+      role: "HERO",
+      description: "بروس واين، حامي غوثام. يعتمد على التحري والتخطيط والتدريب والتكنولوجيا لمواجهة الجريمة.",
+      facts: [["REAL NAME", "Bruce Wayne"], ["CITY", "Gotham"], ["IDENTITY", "The Dark Knight"], ["SKILLS", "Detective · Strategy"]],
+      quote: "I AM THE NIGHT.",
+      image: "batman.webp"
+    },
+    {
+      id: "damian-wayne",
+      name: "DAMIAN WAYNE",
+      universe: "DC · GOTHAM",
+      role: "HERO",
+      description: "ابن بروس واين وتاليا الغول، تدرب منذ طفولته على القتال وأصبح أحد حاملي هوية روبن.",
+      facts: [["FAMILY", "Wayne · al Ghul"], ["IDENTITY", "Robin"], ["AFFILIATION", "Bat-Family"], ["SKILLS", "Martial Arts"]],
+      quote: "BORN INTO A LEGACY.",
+      image: "damian-wayne.webp"
+    },
+    {
+      id: "red-hood",
+      name: "RED HOOD",
+      universe: "DC · GOTHAM",
+      role: "ANTI-HERO",
+      description: "جيسون تود، روبن سابق عاد بهوية ريد هود. شخصيته أكثر صدامية، ويتبع طريقته الخاصة في محاربة الجريمة.",
+      facts: [["REAL NAME", "Jason Todd"], ["IDENTITY", "Red Hood"], ["AFFILIATION", "Bat-Family"], ["STYLE", "Anti-hero"]],
+      quote: "A DIFFERENT KIND OF JUSTICE.",
+      image: "red-hood.webp"
+    },
+    {
+      id: "thor",
+      name: "THOR",
+      universe: "MARVEL",
+      role: "HERO",
+      description: "إله الرعد من أسغارد، يمتلك قوة هائلة ويتحكم بالبرق، ويُعرف بشجاعته وارتباطه بعائلته.",
+      facts: [["ORIGIN", "Asgard"], ["POWER", "Thunder"], ["WEAPON", "Mjolnir / Stormbreaker"], ["UNIVERSE", "Marvel"]],
+      quote: "GOD OF THUNDER.",
+      image: "thor.webp"
+    },
+    {
+      id: "loki",
+      name: "LOKI",
+      universe: "MARVEL",
+      role: "GOD · TRICKSTER",
+      description: "شخصية أسغاردية بارعة في الخداع والسحر وتغيير الأشكال. علاقته بثور تجمع بين التنافس والعائلة.",
+      facts: [["ORIGIN", "Asgard"], ["ABILITIES", "Magic · Illusion"], ["RELATION", "Thor's brother"], ["UNIVERSE", "Marvel"]],
+      quote: "THE GOD OF MISCHIEF.",
+      image: "loki.webp"
+    },
+    {
+      id: "eren",
+      name: "EREN YEAGER",
+      universe: "ATTACK ON TITAN",
+      role: "CHARACTER",
+      description: "شخصية محورية في هجوم العمالقة، تدفعه رغبته في الحرية إلى قرارات مصيرية تغير مسار العالم.",
+      facts: [["SERIES", "Attack on Titan"], ["ROLE", "Main character"], ["MOTIVE", "Freedom"], ["RELATION", "Mikasa · Armin"]],
+      quote: "KEEP MOVING FORWARD.",
+      image: "eren.webp"
+    },
+    {
+      id: "mikasa",
+      name: "MIKASA ACKERMAN",
+      universe: "ATTACK ON TITAN",
+      role: "CHARACTER",
+      description: "مقاتلة شديدة المهارة، تتميز بالولاء والقوة والهدوء، وتملك ارتباطًا عميقًا بإرين.",
+      facts: [["SERIES", "Attack on Titan"], ["FAMILY", "Ackerman"], ["SKILL", "Combat"], ["TRAIT", "Loyalty"]],
+      quote: "A STRONG HEART.",
+      image: "mikasa.webp"
+    },
+    {
+      id: "denji",
+      name: "DENJI",
+      universe: "CHAINSAW MAN",
+      role: "DEVIL HUNTER",
+      description: "بطل رجل المنشار، يعيش حياة غير عادية بعد ارتباطه ببوتشيتا واكتسابه قدرات رجل المنشار.",
+      facts: [["SERIES", "Chainsaw Man"], ["PARTNER", "Pochita"], ["POWER", "Chainsaw transformation"], ["ROLE", "Devil Hunter"]],
+      quote: "A SIMPLE DREAM. A WILD WORLD.",
+      image: "denji.webp"
+    },
+    {
+      id: "reze",
+      name: "REZE",
+      universe: "CHAINSAW MAN",
+      role: "CHARACTER",
+      description: "شخصية غامضة من عالم رجل المنشار، تجمع بين الهدوء الظاهري والخطورة والقدرات القتالية.",
+      facts: [["SERIES", "Chainsaw Man"], ["ARC", "Bomb Girl"], ["ABILITIES", "Explosive powers"], ["ROLE", "Hybrid"]],
+      quote: "NOT EVERY SMILE TELLS THE TRUTH.",
+      image: "reze.webp"
+    },
+    {
+      id: "spiderman",
+      name: "SPIDER-MAN",
+      universe: "MARVEL · SPIDER-VERSE",
+      role: "HERO",
+      description: "بيتر باركر، بطل خارق يمتلك قدرات العنكبوت، ويوازن بين مسؤولياته الشخصية وحماية الآخرين.",
+      facts: [["REAL NAME", "Peter Parker"], ["POWERS", "Spider abilities"], ["CITY", "New York"], ["UNIVERSE", "Marvel"]],
+      quote: "WITH GREAT POWER...",
+      image: "spiderman.webp"
+    },
+    {
+      id: "gwen",
+      name: "GWEN STACY",
+      universe: "MARVEL · SPIDER-VERSE",
+      role: "HERO",
+      description: "غوست سبايدر، بطلة من عالم العنكبوت، معروفة بمهاراتها القتالية وحضورها الموسيقي وشخصيتها المستقلة.",
+      facts: [["IDENTITY", "Ghost-Spider"], ["UNIVERSE", "Spider-Verse"], ["SKILLS", "Agility · Combat"], ["ROLE", "Hero"]],
+      quote: "ANOTHER WORLD. HER OWN STORY.",
+      image: "gwen.webp"
+    },
+    {
+      id: "kaiser",
+      name: "MICHAEL KAISER",
+      universe: "BLUE LOCK",
+      role: "STRIKER",
+      description: "مهاجم ألماني من مشروع بلو لوك، يتميز بثقة عالية وقدرات تهديفية مميزة، ويشتهر بتسديدته Kaiser Impact.",
+      facts: [["SERIES", "Blue Lock"], ["TEAM", "Bastard München"], ["POSITION", "Striker"], ["WEAPON", "Kaiser Impact"]],
+      quote: "THE EMPEROR TAKES THE STAGE.",
+      image: "kaiser.webp"
+    },
+    {
+      id: "ness",
+      name: "ALEXIS NESS",
+      universe: "BLUE LOCK",
+      role: "MIDFIELDER",
+      description: "لاعب ألماني في باستارد ميونخ، يتميز بالتمرير والتحكم بالكرة وصناعة الفرص، ويرتبط أسلوبه بكايزر.",
+      facts: [["SERIES", "Blue Lock"], ["TEAM", "Bastard München"], ["POSITION", "Midfielder"], ["SPECIALTY", "Passing"]],
+      quote: "MAGIC IN EVERY PASS.",
+      image: "ness.webp"
+    },
+    {
+      id: "hinata",
+      name: "SHOYO HINATA",
+      universe: "HAIKYUU!!",
+      role: "VOLLEYBALL PLAYER",
+      description: "لاعب طائرة يتميز بالقفز والسرعة والطاقة والإصرار على التطور رغم قصر قامته.",
+      facts: [["SERIES", "Haikyuu!!"], ["POSITION", "Middle Blocker"], ["SKILL", "Jumping"], ["TRAIT", "Determination"]],
+      quote: "SMALL GIANT ENERGY.",
+      image: "hinata.webp"
+    },
+    {
+      id: "oikawa",
+      name: "TOORU OIKAWA",
+      universe: "HAIKYUU!!",
+      role: "VOLLEYBALL PLAYER",
+      description: "معدّ بارع وقائد ذكي، يعتمد على قراءة الملعب وصناعة اللعب وتطوير زملائه.",
+      facts: [["SERIES", "Haikyuu!!"], ["POSITION", "Setter"], ["TEAM", "Aoba Johsai"], ["SKILL", "Game reading"]],
+      quote: "MAKE EVERY PLAYER BETTER.",
+      image: "oikawa.webp"
+    },
+    {
+      id: "harry",
+      name: "HARRY POTTER",
+      universe: "WIZARDING WORLD",
+      role: "WIZARD",
+      description: "الساحر الذي نجا، نشأ في عالم السحر وواجه فولدمورت، وأصبحت قصته مرتبطة بالشجاعة والصداقة.",
+      facts: [["HOUSE", "Gryffindor"], ["SCHOOL", "Hogwarts"], ["PATRONUS", "Stag"], ["ROLE", "Wizard"]],
+      quote: "THE BOY WHO LIVED.",
+      image: "harry.webp"
+    },
+    {
+      id: "emma-watson",
+      name: "EMMA WATSON",
+      universe: "FILM · HARRY POTTER",
+      role: "ACTOR",
+      description: "ممثلة بريطانية أدت شخصية هيرميون غرينجر في سلسلة أفلام هاري بوتر، وشاركت أيضًا في أعمال سينمائية أخرى.",
+      facts: [["NATIONALITY", "British"], ["KNOWN FOR", "Hermione Granger"], ["FIELD", "Acting"], ["FILM SERIES", "Harry Potter"]],
+      quote: "A STORY BEYOND THE SCREEN.",
+      image: "emma-watson.webp"
+    },
+    {
+      id: "olivia",
+      name: "OLIVIA RODRIGO",
+      universe: "MUSIC",
+      role: "SINGER · SONGWRITER",
+      description: "مغنية وكاتبة أغانٍ أمريكية، اشتهرت بأعمال تمزج البوب والروك وتعبر عن المشاعر والتجارب الشخصية.",
+      facts: [["NATIONALITY", "American"], ["FIELD", "Music"], ["STYLE", "Pop · Pop Rock"], ["KNOWN FOR", "SOUR · GUTS"]],
+      quote: "TURN FEELINGS INTO MUSIC.",
+      image: "olivia.webp"
+    },
+    {
+      id: "katherine",
+      name: "KATHERINE",
+      universe: "THE OTHER STORIES",
+      role: "CHARACTER",
+      description: "ملف خاص بهذه الشخصية في عالم نورا. يمكن إضافة تفاصيلها الدقيقة لاحقًا عندما تحدد لنا العمل الذي تنتمي إليه.",
+      facts: [["ARCHIVE", "Other stories"], ["STATUS", "Personal favorite"], ["FILE", "Katherine"], ["UNIVERSE", "To be confirmed"]],
+      quote: "EVERY CHARACTER HAS A STORY.",
+      image: "katherine.webp"
+    },
+    {
+      id: "damian-salvatore",
+      name: "DAMIAN SALVATORE",
+      universe: "THE OTHER STORIES",
+      role: "CHARACTER",
+      description: "ملف محفوظ في أرشيف الشخصيات المفضلة. لم أضع له معلومات قصصية غير مؤكدة حتى لا ننسب له تفاصيل خاطئة.",
+      facts: [["ARCHIVE", "Other stories"], ["STATUS", "Personal favorite"], ["FILE", "Damian Salvatore"], ["UNIVERSE", "To be confirmed"]],
+      quote: "THE DETAILS ARE STILL UNWRITTEN.",
+      image: "damian-salvatore.webp"
+    }
+  ];
+
+  let selectedCharacterIndex = 0;
+
+  function renderCharacterRail() {
+    const rail = $("#characterRail");
+    if (!rail) return;
+
+    rail.innerHTML = "";
+
+    characters.forEach((character, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "character-card";
+      button.dataset.characterIndex = String(index);
+
+      const image = document.createElement("img");
+      image.src = character.image;
+      image.alt = character.name;
+      image.loading = "lazy";
+      image.onerror = () => {
+        image.style.visibility = "hidden";
+        image.parentElement.classList.add("image-missing");
+      };
+
+      const name = document.createElement("span");
+      name.className = "character-card-name";
+      name.textContent = character.name;
+
+      const universe = document.createElement("span");
+      universe.className = "character-card-universe";
+      universe.textContent = character.universe;
+
+      button.append(image, name, universe);
+
+      button.addEventListener("click", () => {
+        selectCharacter(index, true);
+      });
+
+      rail.appendChild(button);
+    });
+
+    const count = $("#characterCount");
+    if (count) count.textContent = `${characters.length} CHARACTERS`;
+  }
+
+  function selectCharacter(index, scrollToProfile = false) {
+    if (index < 0 || index >= characters.length) return;
+
+    selectedCharacterIndex = index;
+    const character = characters[index];
+
+    $$(".character-card").forEach((card, cardIndex) => {
+      const selected = cardIndex === index;
+      card.classList.toggle("selected", selected);
+      card.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+
+    const profile = $("#characterProfile");
+    const image = $("#profileImage");
+
+    profile?.classList.remove("profile-refresh");
+    void profile?.offsetWidth;
+    profile?.classList.add("profile-refresh");
+
+    if (image) {
+      image.style.visibility = "visible";
+      image.src = character.image;
+      image.alt = character.name;
+      image.onerror = () => {
+        image.style.visibility = "hidden";
+      };
+    }
+
+    $("#profileName").textContent = character.name;
+    $("#profileUniverse").textContent = character.universe;
+    $("#profileRole").textContent = character.role;
+    $("#profileDescription").textContent = character.description;
+    $("#profileQuote").textContent = character.quote;
+    $("#profileNumber").textContent = String(index + 1).padStart(3, "0");
+    $("#profileIndex").textContent =
+      `${String(index + 1).padStart(2, "0")} / ${String(characters.length).padStart(2, "0")}`;
+
+    const facts = $("#profileFacts");
+    facts.innerHTML = "";
+
+    character.facts.forEach(([label, value]) => {
+      const item = document.createElement("div");
+      item.className = "profile-fact";
+
+      const small = document.createElement("span");
+      small.textContent = label;
+
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+
+      item.append(small, strong);
+      facts.appendChild(item);
+    });
+
+    const selectedCard = $$(".character-card")[index];
+    selectedCard?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center"
+    });
+
+    if (scrollToProfile && window.innerWidth < 700) {
+      profile?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  renderCharacterRail();
+  selectCharacter(0);
+
+  $("#previousCharacter")?.addEventListener("click", () => {
+    const nextIndex = (selectedCharacterIndex - 1 + characters.length) % characters.length;
+    selectCharacter(nextIndex, true);
+  });
+
+  $("#nextCharacter")?.addEventListener("click", () => {
+    const nextIndex = (selectedCharacterIndex + 1) % characters.length;
+    selectCharacter(nextIndex, true);
+  });
+
+  /* STARS */
+
+  $$("[data-star]").forEach(star => {
+    star.addEventListener("click", () => {
+      $("#starMessage").textContent = star.dataset.star;
+    });
+  });
+
+  /* SURPRISE */
 
   $("#giftBtn")?.addEventListener("click", () => {
     $("#giftReveal").classList.remove("hidden");
     $("#giftBtn").classList.add("hidden");
   });
 
+  /* MEMORY MATCH GAME */
+
   const symbols = ["☾", "✦", "♡", "✧", "❀", "☆"];
-  let deck = [], selected = [], matched = 0, moves = 0, locked = false;
+  let deck = [];
+  let selectedTiles = [];
+  let matchedPairs = 0;
+  let moves = 0;
+  let gameLocked = false;
+
+  function shuffle(items) {
+    const result = [...items];
+
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+  }
 
   function updateGameStatus() {
     const status = $("#gameStatus");
     if (!status) return;
-    status.textContent = language === "en"
-      ? matched === 6 ? `Completed in ${moves} moves! ✦` : `Moves: ${moves} · Pairs: ${matched}/6`
-      : matched === 6 ? `أحسنتِ! اكتملت اللعبة في ${moves} حركة. ✦` : `الحركات: ${moves} · الأزواج: ${matched}/6`;
+
+    status.textContent = `الحركات: ${moves} · الأزواج: ${matchedPairs}/6`;
+
+    if (matchedPairs === 6) {
+      status.textContent = `أحسنتِ! اكتملت اللعبة في ${moves} حركة. ✦`;
+    }
   }
 
   function startMemoryGame() {
     const board = $("#memoryGame");
     if (!board) return;
-    deck = [...symbols, ...symbols].sort(() => Math.random() - .5);
-    selected = [];
-    matched = 0;
+
+    deck = shuffle([...symbols, ...symbols]);
+    selectedTiles = [];
+    matchedPairs = 0;
     moves = 0;
-    locked = false;
+    gameLocked = false;
     board.innerHTML = "";
 
-    deck.forEach(symbol => {
+    deck.forEach((symbol, index) => {
       const tile = document.createElement("button");
-      tile.type = "button";
       tile.className = "memory-tile";
+      tile.type = "button";
       tile.textContent = "?";
-      tile.addEventListener("click", () => {
-        if (locked || tile.classList.contains("matched") || selected.includes(tile)) return;
-        tile.textContent = symbol;
-        tile.classList.add("revealed");
-        selected.push(tile);
-
-        if (selected.length === 2) {
-          moves++;
-          if (selected[0].textContent === selected[1].textContent) {
-            selected.forEach(item => item.classList.add("matched"));
-            selected = [];
-            matched++;
-            updateGameStatus();
-          } else {
-            locked = true;
-            updateGameStatus();
-            setTimeout(() => {
-              selected.forEach(item => {
-                item.textContent = "?";
-                item.classList.remove("revealed");
-              });
-              selected = [];
-              locked = false;
-            }, 750);
-          }
-        }
-      });
+      tile.dataset.index = String(index);
+      tile.setAttribute("aria-label", "بطاقة مخفية");
+      tile.addEventListener("click", () => flipTile(tile, symbol));
       board.appendChild(tile);
     });
+
     updateGameStatus();
+  }
+
+  function flipTile(tile, symbol) {
+    if (
+      gameLocked ||
+      tile.classList.contains("matched") ||
+      selectedTiles.some(item => item.tile === tile) ||
+      selectedTiles.length >= 2
+    ) return;
+
+    tile.textContent = symbol;
+    tile.setAttribute("aria-label", symbol);
+    tile.classList.add("revealed");
+    selectedTiles.push({ tile, symbol });
+
+    if (selectedTiles.length === 2) {
+      moves++;
+
+      const [first, second] = selectedTiles;
+
+      if (first.symbol === second.symbol) {
+        first.tile.classList.add("matched");
+        second.tile.classList.add("matched");
+        selectedTiles = [];
+        matchedPairs++;
+        updateGameStatus();
+      } else {
+        gameLocked = true;
+        updateGameStatus();
+
+        window.setTimeout(() => {
+          first.tile.textContent = "?";
+          second.tile.textContent = "?";
+          first.tile.setAttribute("aria-label", "بطاقة مخفية");
+          second.tile.setAttribute("aria-label", "بطاقة مخفية");
+          first.tile.classList.remove("revealed");
+          second.tile.classList.remove("revealed");
+          selectedTiles = [];
+          gameLocked = false;
+        }, 750);
+      }
+    }
   }
 
   $("#resetGame")?.addEventListener("click", startMemoryGame);
   startMemoryGame();
 
-  let catchTimer = null;
+  /* CATCH THE STAR */
+
+  let catchInterval = null;
   let catchScore = 0;
   let catchSeconds = 15;
   let catchRunning = false;
@@ -412,84 +744,131 @@
   function placeCatchStar() {
     const area = $("#catchArea");
     if (!area || !catchRunning) return;
+
     area.innerHTML = "";
+
     const star = document.createElement("button");
     star.type = "button";
     star.className = "catch-star";
     star.textContent = "✦";
-    star.style.left = `${Math.random() * Math.max(0, area.clientWidth - 45)}px`;
-    star.style.top = `${Math.random() * Math.max(0, area.clientHeight - 45)}px`;
+
+    const maxX = Math.max(0, area.clientWidth - 45);
+    const maxY = Math.max(0, area.clientHeight - 45);
+
+    star.style.left = `${Math.random() * maxX}px`;
+    star.style.top = `${Math.random() * maxY}px`;
+
     star.addEventListener("click", () => {
       if (!catchRunning) return;
+
       catchScore++;
-      $("#catchStatus").textContent = language === "en" ? `Score: ${catchScore}` : `النقاط: ${catchScore}`;
+      $("#catchStatus").textContent = `النقاط: ${catchScore}`;
       placeCatchStar();
     });
+
     area.appendChild(star);
+  }
+
+  function stopCatchGame() {
+    catchRunning = false;
+    clearInterval(catchInterval);
+
+    $("#catchArea").innerHTML = "<span>✦</span>";
+    $("#startCatch").textContent = "العب مرة ثانية";
+    $("#catchStatus").textContent = `انتهى الوقت! مجموع نقاطك: ${catchScore}`;
+    $("#catchTime").textContent = "الوقت: 0";
   }
 
   $("#startCatch")?.addEventListener("click", () => {
     if (catchRunning) return;
-    clearInterval(catchTimer);
+
+    clearInterval(catchInterval);
+
     catchScore = 0;
     catchSeconds = 15;
     catchRunning = true;
-    $("#catchStatus").textContent = language === "en" ? "Score: 0" : "النقاط: 0";
-    $("#startCatch").textContent = language === "en" ? "Playing..." : "التحدي جارٍ...";
+
+    $("#catchStatus").textContent = "النقاط: 0";
+    $("#catchTime").textContent = "الوقت: 15";
+    $("#startCatch").textContent = "التحدي جارٍ...";
+
     placeCatchStar();
 
-    catchTimer = setInterval(() => {
+    catchInterval = window.setInterval(() => {
       catchSeconds--;
-      $("#catchTime").textContent = language === "en" ? `Time: ${catchSeconds}` : `الوقت: ${catchSeconds}`;
-      if (catchSeconds <= 0) {
-        clearInterval(catchTimer);
-        catchRunning = false;
-        $("#catchArea").innerHTML = "<span>✦</span>";
-        $("#catchStatus").textContent = language === "en" ? `Time's up! Score: ${catchScore}` : `انتهى الوقت! مجموع نقاطك: ${catchScore}`;
-        $("#startCatch").textContent = language === "en" ? "Play Again" : "العب مرة ثانية";
-      }
+      $("#catchTime").textContent = `الوقت: ${catchSeconds}`;
+
+      if (catchSeconds <= 0) stopCatchGame();
     }, 1000);
   });
 
-  function countdown(target) {
-    const diff = target.getTime() - Date.now();
-    if (diff <= 0) return language === "en" ? "THE DAY IS HERE ✦" : "اليوم المنتظر وصل ✦";
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor(diff % 86400000 / 3600000);
-    const minutes = Math.floor(diff % 3600000 / 60000);
-    const seconds = Math.floor(diff % 60000 / 1000);
-    return language === "en"
-      ? `${days}d · ${hours}h · ${minutes}m · ${seconds}s`
-      : `${days} يوم · ${hours} ساعة · ${minutes} دقيقة · ${seconds} ثانية`;
+  /* COUNTDOWNS */
+
+  function getCountdown(targetDate) {
+    const difference = targetDate.getTime() - Date.now();
+
+    if (difference <= 0) return "THE DAY IS HERE ✦";
+
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference % 86400000) / 3600000);
+    const minutes = Math.floor((difference % 3600000) / 60000);
+    const seconds = Math.floor((difference % 60000) / 1000);
+
+    return `${days}d · ${hours}h · ${minutes}m · ${seconds}s`;
   }
 
-  function updateCountdowns() {
-    if ($("#birthdayCountdown")) $("#birthdayCountdown").textContent = countdown(new Date(2027, 2, 20));
-    if ($("#anniversaryCountdown")) $("#anniversaryCountdown").textContent = countdown(new Date(2027, 2, 26));
+  function updateBirthdayCountdown() {
+    const element = $("#birthdayCountdown");
+    if (!element) return;
+    element.textContent = getCountdown(new Date(2027, 2, 20, 0, 0, 0));
   }
 
-  installLanguageButton();
-  translatePage();
-  updateClues();
-  checkSecret();
-  updateNavigation();
-  updateCountdowns();
-  setInterval(updateCountdowns, 1000);
+  function updateAnniversaryCountdown() {
+    const element = $("#anniversaryCountdown");
+    if (!element) return;
+    element.textContent = getCountdown(new Date(2027, 2, 26, 0, 0, 0));
+  }
 
-  const homeColor = colors.home;
-  document.body.style.backgroundColor = homeColor;
-  document.documentElement.style.backgroundColor = homeColor;
+  updateBirthdayCountdown();
+  updateAnniversaryCountdown();
 
-  $("#soundBtn")?.addEventListener("click", () => {
-    const audio = $("#ambientAudio");
-    if (!audio || !audio.getAttribute("src")) {
-      $("#soundBtn").title = language === "en" ? "No audio file has been added" : "لم تتم إضافة ملف صوتي";
+  window.setInterval(() => {
+    updateBirthdayCountdown();
+    updateAnniversaryCountdown();
+  }, 1000);
+
+  /* SOUND BUTTON */
+
+  const audio = $("#ambientAudio");
+  const soundButton = $("#soundBtn");
+
+  soundButton?.addEventListener("click", async () => {
+    if (!audio) return;
+
+    if (!audio.getAttribute("src")) {
+      soundButton.textContent = "♪";
+      soundButton.title = "لا يوجد ملف صوتي مضاف";
       return;
     }
-    if (audio.paused) audio.play().then(() => $("#soundBtn").textContent = "♫").catch(() => {});
-    else {
-      audio.pause();
-      $("#soundBtn").textContent = "♪";
+
+    try {
+      if (audio.paused) {
+        await audio.play();
+        soundButton.textContent = "♫";
+      } else {
+        audio.pause();
+        soundButton.textContent = "♪";
+      }
+    } catch (error) {
+      console.warn("Audio playback was blocked:", error);
     }
   });
+
+  /* INITIALIZE */
+
+  document.body.style.backgroundColor =
+    document.getElementById("home")?.dataset.color || "#111827";
+
+  updateNavigation();
+
 })();
