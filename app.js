@@ -1,47 +1,499 @@
+(() => {
+  "use strict";
 
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const screens=$$('.screen'), order=['home','clues','universe','memories','timeline','letters','stars','surprise','movie','games','future','ending'];
-const labels={home:'THE INVITATION',clues:'THE HIDDEN CLUES',universe:'OUR LITTLE UNIVERSE',memories:'OUR MEMORIES',timeline:'OUR TIMELINE',letters:'OPEN WHEN',stars:'OUR CONSTELLATION',surprise:'THE SURPRISE',movie:'OUR MOVIE',games:'LITTLE ADVENTURES',future:'BEYOND TODAY',ending:'TO BE CONTINUED'};
-const storageKey='nn-260326-progress-v2';
-let state={unlocked:false,clues:[],visited:['home'],language:'en'};
-try{state={...state,...JSON.parse(localStorage.getItem(storageKey)||'{}')}}catch{}
-let current='home';
-function save(){localStorage.setItem(storageKey,JSON.stringify(state))}
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
-function show(id,force=false){
- if(!order.includes(id))return;
- if(['universe','memories','timeline','letters','stars','surprise','movie','games','future','ending'].includes(id)&&!state.unlocked&&!force){toast('Find all three clues to open this chapter. ✦');return}
- current=id;
- screens.forEach(s=>s.classList.toggle('active',s.id===id));
- state.visited=[...new Set([...state.visited,id])];save();
- $('#chapterLabel').textContent=labels[id]||id.toUpperCase();
- $('#home').scrollIntoView({behavior:'smooth',block:'start'});
- $('#clueCount').textContent=`${state.clues.length} / 3 stars found`;
- $('#clueProgress').style.width=(state.clues.length/3*100)+'%';
- $('#unlockBtn').classList.toggle('hidden',state.clues.length<3);
- $('#unlockBtn').textContent='Open the gate ↗';
-}
-$$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
-$$('[data-back]').forEach(b=>b.addEventListener('click',()=>{let i=order.indexOf(current);show(order[Math.max(0,i-1)],true)}));
-$$('[data-next]').forEach(b=>b.addEventListener('click',()=>{let i=order.indexOf(current);if(current==='clues'&&state.clues.length<3){toast('The gate is still waiting for its three stars.');return}show(order[Math.min(order.length-1,i+1)],true)}));
-$$('[data-clue]').forEach(b=>{if(state.clues.includes(+b.dataset.clue))b.classList.add('found');b.addEventListener('click',()=>{let n=+b.dataset.clue;if(!state.clues.includes(n)){state.clues.push(n);b.classList.add('found');save();$('#clueCount').textContent=`${state.clues.length} / 3 stars found`;$('#clueProgress').style.width=(state.clues.length/3*100)+'%';toast(['A little beginning.','A little promise.','A little forever.'][n]);if(state.clues.length===3){state.unlocked=true;save();$('#unlockBtn').classList.remove('hidden');$('#clueMessage').textContent='You found them all. The gate remembers you.'}}})});
-$('#unlockBtn').addEventListener('click',()=>show('universe',true));
-const notes={miss:'If you miss me, look at the sky for a second. Somewhere beneath the same stars, I am wishing you a beautiful day. Distance is only a space between places, not between hearts.',sad:'You do not have to be okay every second. Take your time, breathe, and remember that you deserve gentleness. I am always cheering for you.',smile:'Here is your reminder: your smile makes ordinary moments feel special. So this note has one tiny mission — make you smile, even a little.',future:'To whatever version of us is reading this: I hope we kept choosing kindness, patience, laughter, and each other.'};
-$$('[data-letter]').forEach(b=>b.addEventListener('click',()=>{$('#letterReveal').textContent=notes[b.dataset.letter];$('#letterReveal').classList.remove('hidden')}));
-$$('[data-star]').forEach(b=>b.addEventListener('click',()=>{$('#starMessage').textContent=b.dataset.star}));
-$('#giftBtn').addEventListener('click',()=>{$('#giftReveal').classList.remove('hidden');$('#giftBtn').textContent='Surprise unlocked ♡';});
-let deck=['✦','✦','♡','♡','☾','☾'],first=null,lock=false,matches=0;
-function buildGame(){deck=[...deck].sort(()=>Math.random()-.5);first=null;lock=false;matches=0;$('#gameStatus').textContent='Find all three pairs.';$('#memoryGame').innerHTML='';deck.forEach((v,i)=>{let b=document.createElement('button');b.textContent='?';b.setAttribute('aria-label','Hidden memory card');b.addEventListener('click',()=>{if(lock||b.classList.contains('open'))return;b.classList.add('open');b.textContent=v;if(first===null){first={b,v};return}if(first.v===v){matches++;first=null;if(matches===3)$('#gameStatus').textContent='All pairs found. A perfect little match. ♡'}else{lock=true;let old=first.b;first=null;setTimeout(()=>{old.classList.remove('open');old.textContent='?';b.classList.remove('open');b.textContent='?';lock=false},700)}});$('#memoryGame').appendChild(b)})}
-$('#resetGame').addEventListener('click',buildGame);buildGame();
-let caught=0;
-function moveStar(){let b=$('#catchStar');b.style.left=(Math.random()*78+5)+'%';b.style.top=(Math.random()*65+5)+'%'}
-$('#catchStar').addEventListener('click',()=>{caught++;$('#catchStatus').textContent=`Stars caught: ${caught} / 5`;moveStar();if(caught>=5){toast('Make a wish. ✨');caught=0;$('#catchStatus').textContent='Your wish is yours to keep.'}});
-moveStar();
-function countdown(){let target=new Date('2027-03-26T00:00:00+04:00'),diff=Math.max(0,target-Date.now()),days=Math.floor(diff/86400000),hrs=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000);$('#countdown').textContent=`${days}d ${hrs}h ${mins}m`}
-countdown();setInterval(countdown,60000);
-const audio=$('#ambientAudio');
-$('#soundBtn').addEventListener('click',()=>{if(!audio.src){toast('Add an audio file and set its path in app.js to enable music.');return}if(audio.paused){audio.play().then(()=>$('#soundBtn').innerHTML='♫ <span>Pause</span>').catch(()=>toast('Tap again to allow music.'))}else{audio.pause();$('#soundBtn').innerHTML='♫ <span>Music</span>'}});
-$('#langBtn').addEventListener('click',()=>{let ar=document.documentElement.lang!=='ar';document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';$('#langBtn').textContent=ar?'English':'العربية';toast(ar?'تم تغيير اتجاه العرض.':'Language direction changed.')});
-if(state.clues.length){$$('[data-clue]').forEach(b=>{if(state.clues.includes(+b.dataset.clue))b.classList.add('found')});$('#clueCount').textContent=`${state.clues.length} / 3 stars found`;$('#clueProgress').style.width=(state.clues.length/3*100)+'%';if(state.clues.length===3){state.unlocked=true;$('#unlockBtn').classList.remove('hidden')}}
-if(state.unlocked)$('#clueMessage').textContent='The gate remembers you. You can continue your story.';
-show('home',true);
+  const $ = (selector, parent = document) => parent.querySelector(selector);
+  const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
+
+  const pageIds = [
+    "home", "clues", "universe", "memories", "timeline", "letters",
+    "comics", "stars", "birthday", "games", "future", "surprise",
+    "movie", "ending"
+  ];
+
+  const pageNames = [
+    "HOME", "THE BEGINNING", "OUR UNIVERSE", "MEMORY ARCHIVE",
+    "OUR TIMELINE", "LETTERS", "COMIC FILES", "CONSTELLATION",
+    "BIRTHDAY", "PLAY TIME", "NEXT CHAPTER", "A LITTLE SECRET",
+    "THE MOVIE", "SECRET CHAPTER"
+  ];
+
+  const progressKey = "nn-260326-progress-v3";
+  const defaultProgress = {
+    clues: [],
+    visited: ["home"],
+    secretUnlocked: false
+  };
+
+  let progress = loadProgress();
+  let currentPage = "home";
+  let isTransitioning = false;
+  let catchInterval = null;
+  let catchTimeout = null;
+  let catchScore = 0;
+  let catchSeconds = 15;
+  let catchRunning = false;
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(progressKey));
+      if (saved && Array.isArray(saved.visited) && Array.isArray(saved.clues)) {
+        return { ...defaultProgress, ...saved };
+      }
+    } catch (error) {
+      console.warn("Could not load progress:", error);
+    }
+    return { ...defaultProgress };
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(progressKey, JSON.stringify(progress));
+    } catch (error) {
+      console.warn("Could not save progress:", error);
+    }
+  }
+
+  function getPage(id) {
+    return document.getElementById(id);
+  }
+
+  function updateNavigation() {
+    const index = pageIds.indexOf(currentPage);
+    const label = $("#chapterLabel");
+    const prev = $("#prevPage");
+    const next = $("#nextPage");
+
+    if (label) {
+      const number = String(index + 1).padStart(2, "0");
+      label.textContent = `${number} / ${pageIds.length} · ${pageNames[index]}`;
+    }
+
+    if (prev) prev.disabled = index <= 0;
+    if (next) next.disabled = index >= pageIds.length - 1;
+  }
+
+  function showPage(id, animate = true) {
+    if (!pageIds.includes(id) || isTransitioning || id === currentPage) return;
+
+    const target = getPage(id);
+    const wipe = $("#pageWipe");
+    if (!target) return;
+
+    const color = target.dataset.color || "#182638";
+
+    const finishNavigation = () => {
+      $$(".page").forEach(page => page.classList.remove("active"));
+
+      target.classList.add("active");
+      currentPage = id;
+
+      document.body.style.backgroundColor = color;
+      document.documentElement.style.backgroundColor = color;
+
+      progress.visited = [...new Set([...progress.visited, id])];
+      checkSecretUnlock();
+      saveProgress();
+      updateNavigation();
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+      updateBirthdayCountdown();
+      updateAnniversaryCountdown();
+
+      if (id === "ending") {
+        progress.secretUnlocked = true;
+        saveProgress();
+      }
+    };
+
+    if (!animate || !wipe) {
+      finishNavigation();
+      return;
+    }
+
+    isTransitioning = true;
+    wipe.style.setProperty("--wipe-color", color);
+    wipe.classList.remove("run");
+    void wipe.offsetWidth;
+    wipe.classList.add("run");
+
+    window.setTimeout(() => {
+      finishNavigation();
+    }, 390);
+
+    window.setTimeout(() => {
+      wipe.classList.remove("run");
+      isTransitioning = false;
+    }, 880);
+  }
+
+  function checkSecretUnlock() {
+    const required = [
+      "memories", "timeline", "letters", "comics",
+      "stars", "birthday", "games", "future", "surprise"
+    ];
+
+    const unlocked = required.every(id => progress.visited.includes(id));
+    progress.secretUnlocked = unlocked;
+
+    const endingCard = $('[data-go="ending"]');
+    if (endingCard) endingCard.classList.toggle("hidden", !unlocked);
+  }
+
+  // Navigation buttons
+  $$("[data-go]").forEach(button => {
+    button.addEventListener("click", () => {
+      const destination = button.dataset.go;
+      if (destination === "ending" && !progress.secretUnlocked) return;
+      showPage(destination);
+    });
+  });
+
+  $("#prevPage")?.addEventListener("click", () => {
+    const index = pageIds.indexOf(currentPage);
+    if (index > 0) showPage(pageIds[index - 1]);
+  });
+
+  $("#nextPage")?.addEventListener("click", () => {
+    const index = pageIds.indexOf(currentPage);
+    if (index < pageIds.length - 1) {
+      const next = pageIds[index + 1];
+      if (next !== "ending" || progress.secretUnlocked) showPage(next);
+    }
+  });
+
+  // Clues
+  const clueCards = $$(".clue-card");
+
+  function updateClues() {
+    clueCards.forEach(card => {
+      const number = Number(card.dataset.clue);
+      card.classList.toggle("open", progress.clues.includes(number));
+    });
+
+    const count = progress.clues.length;
+    const status = $("#clueProgress");
+    const enter = $("#enterWorld");
+
+    if (status) {
+      status.textContent = count === 3
+        ? "اكتملت الإشارات الثلاث. صار عالمنا جاهزًا."
+        : `اكتشفتِ ${count} من 3 إشارات.`;
+    }
+
+    if (enter) enter.disabled = count < 3;
+  }
+
+  clueCards.forEach(card => {
+    card.addEventListener("click", () => {
+      const number = Number(card.dataset.clue);
+      if (!progress.clues.includes(number)) {
+        progress.clues.push(number);
+        progress.clues.sort((a, b) => a - b);
+        saveProgress();
+        updateClues();
+      }
+    });
+  });
+
+  $("#enterWorld")?.addEventListener("click", () => {
+    if (progress.clues.length === 3) showPage("universe");
+  });
+
+  updateClues();
+  checkSecretUnlock();
+
+  // Letters
+  const letters = {
+    miss: {
+      title: "لما تشتاقين...",
+      text: `يا نورا،
+
+      لو وصلتي لهذه الرسالة لأنك تشتاقين، فأحب أقول لك إن المسافة أو انشغال الأيام ما يلغي قيمة الأشخاص عندنا.
+
+      خذي نفسًا، وابتسمي شوي. تذكري الأشياء الحلوة، والأحاديث التي جعلت يومك أخف، واللحظات التي تستحق أن نرجع لها.
+
+      أتمنى أن يكون يومك لطيفًا، وأن تجدي دائمًا سببًا صغيرًا يفرح قلبك.`
+    },
+    sad: {
+      title: "في الأيام الصعبة...",
+      text: `نورا،
+
+      مو لازم تكونين بخير طول الوقت، ومو لازم تملكين إجابة لكل شيء الآن.
+
+      خذي وقتك. ارتاحي إذا تعبتي، وابدئي من جديد إذا احتجتي. يوم سيئ لا يعني حياة سيئة، وتعثر واحد لا يقلل من كل الأشياء الجميلة التي فيك.
+
+      أتمنى أن تتعاملي مع نفسك بلطف، مثلما تتعاملين مع الأشخاص الذين تحبينهم.
+
+      أنتِ تستحقين الهدوء والراحة والفرح.`
+    },
+    smile: {
+      title: "لما تكونين مبسوطة...",
+      text: `يا أجمل نورا،
+
+      أتمنى أن تطول هذه اللحظة، وأن يكون يومك مليئًا بالأشياء التي تحبينها.
+
+      لا تقللي من قيمة فرحتك مهما كان سببها بسيطًا. الأغاني، الضحكات، الإنجازات الصغيرة، أو حتى يوم هادئ بلا مشاكل.
+
+      احتفظي بهذا الشعور، واصنعي منه ذكرى ترجعين لها عندما تحتاجين ابتسامة جديدة.`
+    },
+    future: {
+      title: "رسالة من اليوم إلى المستقبل...",
+      text: `إلى نورا في الأيام القادمة،
+
+      أتمنى أنك ما زلتِ تلاحقين أحلامك، وتكتشفين أشياء جديدة، وتمنحين نفسك فرصة لتجربة ما تحبين.
+
+      أتمنى أن تكوني فخورة بالطريق الذي قطعتيه، حتى بالأيام التي لم تكن سهلة.
+
+      لا تنسي الأشياء التي تحبينها، ولا تتخلي عن فضولك تجاه العالم.
+
+      هذه الصفحة تذكير بسيط بأن أمامك الكثير من اللحظات الجميلة التي لم تحدث بعد.`
+    }
+  };
+
+  $$(".letter-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const letter = letters[card.dataset.letter];
+      if (!letter) return;
+
+      $("#letterTitle").textContent = letter.title;
+      $("#letterText").textContent = letter.text;
+      $("#letterPaper").classList.remove("hidden");
+      $("#letterPaper").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+
+  $("#closeLetter")?.addEventListener("click", () => {
+    $("#letterPaper").classList.add("hidden");
+  });
+
+  // Constellation
+  $$("[data-star]").forEach(star => {
+    star.addEventListener("click", () => {
+      $("#starMessage").textContent = star.dataset.star;
+    });
+  });
+
+  // Surprise
+  $("#giftBtn")?.addEventListener("click", () => {
+    $("#giftReveal").classList.remove("hidden");
+    $("#giftBtn").classList.add("hidden");
+  });
+
+  // Memory matching game
+  const symbols = ["☾", "✦", "♡", "✧", "❀", "☆"];
+  let deck = [];
+  let selectedTiles = [];
+  let matchedPairs = 0;
+  let moves = 0;
+  let gameLocked = false;
+
+  function shuffle(items) {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function updateGameStatus() {
+    const status = $("#gameStatus");
+    if (!status) return;
+
+    status.textContent = `الحركات: ${moves} · الأزواج: ${matchedPairs}/6`;
+
+    if (matchedPairs === 6) {
+      status.textContent = `أحسنتِ! اكتملت اللعبة في ${moves} حركة. ✦`;
+    }
+  }
+
+  function startMemoryGame() {
+    const board = $("#memoryGame");
+    if (!board) return;
+
+    deck = shuffle([...symbols, ...symbols]);
+    selectedTiles = [];
+    matchedPairs = 0;
+    moves = 0;
+    gameLocked = false;
+    board.innerHTML = "";
+
+    deck.forEach((symbol, index) => {
+      const tile = document.createElement("button");
+      tile.className = "memory-tile";
+      tile.type = "button";
+      tile.textContent = "?";
+      tile.dataset.index = String(index);
+      tile.setAttribute("aria-label", "بطاقة مخفية");
+      tile.addEventListener("click", () => flipTile(tile, symbol));
+      board.appendChild(tile);
+    });
+
+    updateGameStatus();
+  }
+
+  function flipTile(tile, symbol) {
+    if (gameLocked || tile.classList.contains("matched") ||
+        selectedTiles.some(item => item.tile === tile) ||
+        selectedTiles.length >= 2) return;
+
+    tile.textContent = symbol;
+    tile.setAttribute("aria-label", symbol);
+    tile.classList.add("revealed");
+    selectedTiles.push({ tile, symbol });
+
+    if (selectedTiles.length === 2) {
+      moves++;
+
+      const [first, second] = selectedTiles;
+
+      if (first.symbol === second.symbol) {
+        first.tile.classList.add("matched");
+        second.tile.classList.add("matched");
+        selectedTiles = [];
+        matchedPairs++;
+        updateGameStatus();
+      } else {
+        gameLocked = true;
+        updateGameStatus();
+
+        window.setTimeout(() => {
+          first.tile.textContent = "?";
+          second.tile.textContent = "?";
+          first.tile.setAttribute("aria-label", "بطاقة مخفية");
+          second.tile.setAttribute("aria-label", "بطاقة مخفية");
+          first.tile.classList.remove("revealed");
+          second.tile.classList.remove("revealed");
+          selectedTiles = [];
+          gameLocked = false;
+        }, 750);
+      }
+    }
+  }
+
+  $("#resetGame")?.addEventListener("click", startMemoryGame);
+  startMemoryGame();
+
+  // Catch the star game
+  function placeCatchStar() {
+    const area = $("#catchArea");
+    if (!area || !catchRunning) return;
+
+    area.innerHTML = "";
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = "catch-star";
+    star.textContent = "✦";
+
+    const maxX = Math.max(0, area.clientWidth - 45);
+    const maxY = Math.max(0, area.clientHeight - 45);
+
+    star.style.left = `${Math.random() * maxX}px`;
+    star.style.top = `${Math.random() * maxY}px`;
+
+    star.addEventListener("click", () => {
+      if (!catchRunning) return;
+      catchScore++;
+      $("#catchStatus").textContent = `النقاط: ${catchScore}`;
+      placeCatchStar();
+    });
+
+    area.appendChild(star);
+  }
+
+  function stopCatchGame() {
+    catchRunning = false;
+    clearInterval(catchInterval);
+    clearTimeout(catchTimeout);
+    $("#catchArea").innerHTML = "<span>✦</span>";
+    $("#startCatch").textContent = "العب مرة ثانية";
+    $("#catchStatus").textContent = `انتهى الوقت! مجموع نقاطك: ${catchScore}`;
+    $("#catchTime").textContent = "الوقت: 0";
+  }
+
+  $("#startCatch")?.addEventListener("click", () => {
+    if (catchRunning) return;
+
+    clearInterval(catchInterval);
+    clearTimeout(catchTimeout);
+
+    catchScore = 0;
+    catchSeconds = 15;
+    catchRunning = true;
+
+    $("#catchStatus").textContent = "النقاط: 0";
+    $("#catchTime").textContent = "الوقت: 15";
+    $("#startCatch").textContent = "التحدي جارٍ...";
+    placeCatchStar();
+
+    catchInterval = window.setInterval(() => {
+      catchSeconds--;
+      $("#catchTime").textContent = `الوقت: ${catchSeconds}`;
+
+      if (catchSeconds <= 0) stopCatchGame();
+    }, 1000);
+  });
+
+  // Countdown helper
+  function getCountdown(targetDate) {
+    const difference = targetDate.getTime() - Date.now();
+
+    if (difference <= 0) return "THE DAY IS HERE ✦";
+
+    const days = Math.floor(difference / 86400000);
+    const hours = Math.floor((difference % 86400000) / 3600000);
+    const minutes = Math.floor((difference % 3600000) / 60000);
+    const seconds = Math.floor((difference % 60000) / 1000);
+
+    return `${days}d · ${hours}h · ${minutes}m · ${seconds}s`;
+  }
+
+  function updateBirthdayCountdown() {
+    const element = $("#birthdayCountdown");
+    if (!element) return;
+    element.textContent = getCountdown(new Date(2027, 2, 20, 0, 0, 0));
+  }
+
+  function updateAnniversaryCountdown() {
+    const element = $("#anniversaryCountdown");
+    if (!element) return;
+    element.textContent = getCountdown(new Date(2027, 2, 26, 0, 0, 0));
+  }
+
+  updateBirthdayCountdown();
+  updateAnniversaryCountdown();
+  window.setInterval(() => {
+    updateBirthdayCountdown();
+    updateAnniversaryCountdown();
+  }, 1000);
+
+  // Optional audio control: no audio file is bundled, so this remains safe.
+  const audio = $("#ambientAudio");
+  const soundButton = $("#soundBtn");
+
+  soundButton?.addEventListener("click", async () => {
+    if (!audio) return;
+
+    if (!audio.getAttribute("src")) {
+      soundButton.textContent = "♪";
+      soundButton.title = "لا يوجد ملف صوتي مضاف";
+      return;
+    }
+
+    try {
+      if (audio.paused) {
+        await audio.play();
+        soundButton.textContent = "♫";
+      } else {
+        audio.pause();
+        soundButton.textContent = "♪";
+      }
+    } catch (error) {
+      console.warn("Audio playback was blocked:", error);
+    }
+  });
+
+  // Start on the home page
+  document.body.style.backgroundColor = getPage("home")?.dataset.color || "#182638";
+  updateNavigation();
+})();
